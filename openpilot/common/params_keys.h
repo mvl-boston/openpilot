@@ -173,6 +173,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"HondaSteerSpeedFactor50Params", {PERSISTENT, FLOAT}},
     {"HondaSteerSpeedFactor60Params", {PERSISTENT, FLOAT}},
     {"HondaSteerSpeedFactor70Params", {PERSISTENT, FLOAT}},
+    {"HondaSteerThresholdFactorParams", {PERSISTENT, FLOAT}},
     {"HondaSteerTorqueAlpha010Params", {PERSISTENT, FLOAT}},
     {"HondaSteerTorqueAlpha020Params", {PERSISTENT, FLOAT}},
     {"HondaSteerTorqueAlpha030Params", {PERSISTENT, FLOAT}},
