@@ -245,8 +245,6 @@ class MiciHomeLayout(Widget):
     return version, branch, commit, date_str
 
   def _render(self, _):
-    self._update_state()
-
     # start once home is actually on screen, e.g. after swiping past boot alerts
     if self._wake_pending and abs(self.rect.x) < self.rect.width / 2:
       self._wake_pending = False
