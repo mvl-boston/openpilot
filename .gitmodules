@@ -17,3 +17,7 @@
 	path = openpilot/sunnypilot/neural_network_data
   url = https://github.com/sunnypilot/neural-network-data.git
 
+[submodule "opendbc"]
+	path = opendbc_repo
+	url = https://github.com/mvl-boston/opendbc
+	branch = mdx4g-alphalong-sp
