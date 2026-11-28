@@ -14,7 +14,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=000-mdx-dailydriver
@@ -30,7 +30,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=stopsign
@@ -46,7 +46,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=long-tune-bosch-newtest
@@ -62,7 +62,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=000-mdx-staging
@@ -78,7 +78,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=long-tune-bosch
@@ -94,7 +94,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=099-honda-morecars
@@ -110,7 +110,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=0101-honda-downtoride
@@ -126,7 +126,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=wheeljerk-baseline
@@ -142,7 +142,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=0910-honda-vfof
@@ -158,7 +158,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=pilot-test
@@ -174,7 +174,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=lanelines
@@ -190,7 +190,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=serialtest
@@ -206,7 +206,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-honda-test
@@ -222,7 +222,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=ody-sg
@@ -238,7 +238,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rdx-2022
@@ -254,7 +254,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=mdx-2022
@@ -270,7 +270,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=mdx-2022-notja
@@ -286,7 +286,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=integra
@@ -302,7 +302,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=0101-honda-nevada
@@ -318,7 +318,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=spacelab-test
@@ -334,7 +334,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-clarity-test
@@ -350,7 +350,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=16-crv
@@ -366,7 +366,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=accord-2025
@@ -382,7 +382,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-mdxtest
@@ -398,7 +398,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-mdx-c3test
@@ -414,7 +414,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rlx-test1
@@ -430,7 +430,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rlx-test2
@@ -446,7 +446,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=000-mdx-pedaltest
@@ -462,7 +462,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=crv-sa
@@ -478,7 +478,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=bosch-c-longfix
@@ -494,7 +494,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=0101-honda-spacelab
@@ -510,7 +510,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=0112-op-honda
@@ -526,7 +526,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-honda-202508
@@ -542,7 +542,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-honda-202607
@@ -558,7 +558,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-honda-dev-202608
@@ -574,7 +574,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-pedal-fix
@@ -590,7 +590,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=mtcivichatch
@@ -606,7 +606,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=peter
@@ -622,7 +622,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=steermax
@@ -638,7 +638,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=steermax10
@@ -654,7 +654,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=steerline
@@ -670,7 +670,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=steermax-c3
@@ -686,7 +686,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=ody-tw
@@ -702,7 +702,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-stoptest-202511
@@ -718,7 +718,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=fit-taiwan
@@ -734,7 +734,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-nidec-test
@@ -750,7 +750,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rlx-sp-test
@@ -766,7 +766,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rlx-sp-test2
@@ -782,7 +782,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=crvsteer
@@ -798,7 +798,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=fit-mt
@@ -814,7 +814,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=22tlx
@@ -830,7 +830,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=braketest
@@ -846,7 +846,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=hondae
@@ -862,7 +862,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=crveu
@@ -878,7 +878,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=15accord5
@@ -894,7 +894,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=mdx-2022-brake
@@ -910,7 +910,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=new-lkas-lines
@@ -926,7 +926,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rdxgas
@@ -942,7 +942,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=pedal25before
@@ -958,7 +958,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=pedal25after
@@ -974,7 +974,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rdx-2026
@@ -990,7 +990,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=24si
@@ -1006,7 +1006,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=rdxgasop
@@ -1022,7 +1022,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=steertest
@@ -1038,7 +1038,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=learn
@@ -1054,7 +1054,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=odyssey-minsteer
@@ -1070,7 +1070,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=deeprl-honda
@@ -1086,7 +1086,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=nbox22
@@ -1102,7 +1102,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=26accord
@@ -1118,7 +1118,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=brakepressureSP-ci
@@ -1134,7 +1134,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-radtest
@@ -1150,7 +1150,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=n
@@ -1166,7 +1166,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=o
@@ -1182,7 +1182,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=25civ
@@ -1198,7 +1198,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=boschc
@@ -1214,7 +1214,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=m
@@ -1230,7 +1230,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=mdx-25-alphalong
@@ -1246,7 +1246,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=26si
@@ -1262,7 +1262,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=27hrv
@@ -1278,7 +1278,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=21tlx
@@ -1294,7 +1294,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=20civsi
@@ -1310,7 +1310,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=fault-clear
@@ -1326,7 +1326,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=sp-steer
@@ -1342,7 +1342,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=crv-steer
@@ -1358,7 +1358,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=25city
@@ -1374,7 +1374,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=alphatogglesp
@@ -1390,7 +1390,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=alphatoggle
@@ -1406,7 +1406,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=odytest
@@ -1422,7 +1422,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=0111-op-honda
@@ -1438,7 +1438,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=0111-op-honda-dev
@@ -1454,7 +1454,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=26civic
@@ -1470,7 +1470,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=pilottest
@@ -1486,7 +1486,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=slowsteer1
@@ -1502,7 +1502,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=slowsteer2
@@ -1518,7 +1518,7 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
 
 P=000-mdx-sp
@@ -1534,5 +1534,5 @@ git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push -u origin "$P"
 }
