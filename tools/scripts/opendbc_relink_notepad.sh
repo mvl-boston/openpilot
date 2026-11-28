@@ -465,22 +465,6 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git push origin HEAD:$P
 }
 
-P=ody-sg
-D=test-sg
-rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
-git reset -q
-git checkout HEAD -- .gitmodules
-git fetch --all
-git switch $P && git pull && {
-rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
-git checkout HEAD -- opendbc 2>/dev/null
-git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
-git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
-git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
-git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
-}
-
 P=crv-sa
 D=crv-south-africa
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
