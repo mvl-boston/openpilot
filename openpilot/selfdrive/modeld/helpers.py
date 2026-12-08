@@ -52,4 +52,5 @@ def wait_for_chestnut(timeout: float = 10.) -> None:
     time.sleep(0.1)
 
 def chestnut_compiled() -> bool:
-  return False
+  # the big model is only built for releases; an unfetched LFS pointer is not a loadable model
+  return all(path.is_file() and not is_lfs_pointer(path) for path in big_model_paths())
