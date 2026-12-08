@@ -1,64 +1,64 @@
 # Paste into Notepad (one block per branch). Run from a single openpilot clone.
 # Variables:
-#   P = openpilot branch (switch + push)
-#   D = mvl-boston/opendbc branch
-#   F = mvl-boston/panda branch (combined / panda-only blocks only)
+#   op = openpilot branch (switch + push)
+#   dbc = mvl-boston/opendbc branch
+#   panda = mvl-boston/panda branch (combined / panda-only blocks only)
 #
 # opendbc path: opendbc_repo  submodule name: opendbc
 # panda path:   panda         submodule name: panda
 
 
 # --- opendbc only (same as opendbc_relink_notepad.sh) ---
-P=my-openpilot-branch
-D=my-opendbc-branch
+op=my-openpilot-branch
+dbc=my-opendbc-branch
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git reset -q
 git checkout HEAD -- .gitmodules
 git fetch --all
-git switch $P && git pull && {
+git switch $op && git pull && {
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git checkout HEAD -- opendbc 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
-git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
+git submodule add --force --name opendbc -b $dbc https://github.com/mvl-boston/opendbc opendbc_repo && git commit -m "repointing opendbc_repo" .gitmodules opendbc_repo
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push origin HEAD:$op
 }
 
 
 # --- panda only ---
-P=my-openpilot-branch
-F=my-panda-branch
+op=my-openpilot-branch
+panda=my-panda-branch
 rm -rf panda .git/modules/panda
 git reset -q
 git checkout HEAD -- .gitmodules
 git fetch --all
-git switch $P && git pull && {
+git switch $op && git pull && {
 rm -rf panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.panda 2>/dev/null
-git submodule add --force --name panda -b $F https://github.com/mvl-boston/panda panda && git commit -m "repointing panda" .gitmodules panda
+git submodule add --force --name panda -b $panda https://github.com/mvl-boston/panda panda && git commit -m "repointing panda" .gitmodules panda
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push origin HEAD:$op
 }
 
 
 # --- opendbc + panda (both custom) ---
-P=000-mdx-sp
-D=sp-acura-mdx-3g
-F=c2-mdx
+op=000-mdx-sp
+dbc=sp-acura-mdx-3g
+panda=c2-mdx
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git reset -q
 git checkout HEAD -- .gitmodules
 git fetch --all
-git switch $P && git pull && {
+git switch $op && git pull && {
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git checkout HEAD -- opendbc 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
 git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
 git config -f .gitmodules --remove-section submodule.panda 2>/dev/null
-git submodule add --force --name opendbc -b $D https://github.com/mvl-boston/opendbc opendbc_repo
-git submodule add --force --name panda -b $F https://github.com/mvl-boston/panda panda
+git submodule add --force --name opendbc -b $dbc https://github.com/mvl-boston/opendbc opendbc_repo
+git submodule add --force --name panda -b $panda https://github.com/mvl-boston/panda panda
 git commit -m "repointing opendbc_repo and panda" .gitmodules opendbc_repo panda
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
-git push origin HEAD:$P
+git push origin HEAD:$op
 }
