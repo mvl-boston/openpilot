@@ -45,7 +45,11 @@ class CruiseHelper:
 
   def update_experimental_mode(self, events, experimental_mode) -> None:
     if self.button_frame_counts[ButtonType.gapAdjustCruise] >= DISTANCE_LONG_PRESS and not self.experimental_mode_switched:
-      self._experimental_mode = not experimental_mode
+      self.experimental_mode_switched = True
+      new_mode = not experimental_mode
+      # Match settings / HUD: enabling E2E requires accepting the disclaimer first.
+      if new_mode and not self.params.get_bool("ExperimentalModeConfirmed"):
+        return
+      self._experimental_mode = new_mode
       self.params.put_bool("ExperimentalMode", self._experimental_mode)
       events.add(EventNameSP.experimentalModeSwitched)
-      self.experimental_mode_switched = True
