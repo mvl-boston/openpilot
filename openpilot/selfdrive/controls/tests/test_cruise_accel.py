@@ -1,6 +1,7 @@
-import pytest
+import unittest
 
 from opendbc.car.interfaces import ACCEL_MAX
+from openpilot.common.parameterized import parameterized
 from openpilot.common.realtime import DT_MDL
 from openpilot.selfdrive.controls.lib.longitudinal_planner import A_CRUISE_MAX_BP, A_CRUISE_MAX_VALS, get_cruise_accel, get_max_accel
 
@@ -18,12 +19,12 @@ def settle_cruise_accel(e2e, v_ego, v_cruise=V_CRUISE):
   return a_cruise
 
 
-class TestCruiseAccel:
-  @pytest.mark.parametrize("v_ego, max_accel", list(zip(A_CRUISE_MAX_BP, A_CRUISE_MAX_VALS, strict=True)))
+class TestCruiseAccel(unittest.TestCase):
+  @parameterized.expand(list(zip(A_CRUISE_MAX_BP, A_CRUISE_MAX_VALS, strict=True)))
   def test_max_accel_breakpoints(self, v_ego, max_accel):
-    assert get_max_accel(v_ego) == pytest.approx(max_accel)
+    assert abs(get_max_accel(v_ego) - max_accel) < 1e-9
 
-  @pytest.mark.parametrize("v_ego", [0.0, 5.0, 10.0, 17.5, 25.0, 32.5, 40.0])
+  @parameterized.expand([(v_ego,) for v_ego in (0.0, 5.0, 10.0, 17.5, 25.0, 32.5, 40.0)])
   def test_chill_mode_never_exceeds_comfort_cap(self, v_ego):
     assert settle_cruise_accel(False, v_ego) <= get_max_accel(v_ego) + 1e-5
 
