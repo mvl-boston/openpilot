@@ -149,13 +149,13 @@ def _resolve_brand_capabilities(caps: dict, bundle_platform: str, CP) -> None:
       caps["toyota_tss2"] = bool(CP.flags & ToyotaFlags.TSS2)
 
   elif brand == "honda":
-    if bundle_platform:
+    if CP is not None:
+      caps["honda_nidec"] = not bool(CP.flags & HondaFlags.BOSCH)
+    elif bundle_platform:
       try:
         caps["honda_nidec"] = HONDA_CAR[bundle_platform] not in HONDA_BOSCH
       except KeyError:
         cloudlog.exception(f"capabilities: unknown honda platform {bundle_platform!r}")
-    elif CP is not None:
-      caps["honda_nidec"] = not bool(CP.flags & HondaFlags.BOSCH)
 
 
 def generate_capabilities(params: Params | None = None) -> dict:
