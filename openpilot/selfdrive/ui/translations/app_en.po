@@ -693,6 +693,9 @@ msgstr "camera starting"
 msgid "checking..."
 msgstr "checking..."
 
+msgid "waiting for time sync..."
+msgstr "waiting for time sync..."
+
 #: openpilot/selfdrive/ui/widgets/prime.py
 msgid "comma prime"
 msgstr "comma prime"
