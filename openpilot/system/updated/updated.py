@@ -19,7 +19,7 @@ from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 from openpilot.common.hardware import AGNOS, HARDWARE
 from openpilot.common.version import get_build_metadata
-from openpilot.system.updated.branch_switch_compat import apply_branch_switch_compat, reset_foreign_lfs_filter
+from openpilot.system.updated.branch_switch_compat import apply_branch_switch_compat, fetch_target_branch, reset_foreign_lfs_filter
 
 LOCK_FILE = os.getenv("UPDATER_LOCK_FILE", "/tmp/safe_staging_overlay.lock")
 STAGING_ROOT = os.getenv("UPDATER_STAGING_ROOT", "/data/safe_staging")
@@ -410,7 +410,7 @@ class Updater:
     run(["git", "config", "--replace-all", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"], OVERLAY_MERGED)
 
     branch = self.target_branch
-    git_fetch_output = run(["git", "fetch", "origin", branch], OVERLAY_MERGED)
+    git_fetch_output = fetch_target_branch(OVERLAY_MERGED, branch)
     cloudlog.info("git fetch success: %s", git_fetch_output)
 
     reset_foreign_lfs_filter(OVERLAY_MERGED)
