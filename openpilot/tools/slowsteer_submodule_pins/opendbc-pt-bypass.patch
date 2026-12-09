@@ -1,0 +1,879 @@
+From df5ebc27496eb9c2ee38940290cc40e0615c9e01 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Wed, 9 Dec 2026 01:21:30 +0000
+Subject: [PATCH] Honda Bosch PT steer bypass on 0112-op-honda base
+
+---
+ opendbc/car/honda/carcontroller.py            |  26 ++
+ opendbc/car/honda/carstate.py                 |  20 ++
+ opendbc/car/honda/hondacan.py                 |   9 +-
+ opendbc/car/honda/interface.py                |  20 +-
+ opendbc/car/honda/radar_steer_bypass.py       | 185 ++++++++++
+ .../honda/tests/test_radar_steer_bypass.py    | 315 ++++++++++++++++++
+ opendbc/car/honda/values.py                   |  17 +-
+ opendbc/safety/modes/honda.h                  |  18 +
+ opendbc/safety/tests/test_honda.py            |  35 ++
+ 9 files changed, 635 insertions(+), 10 deletions(-)
+ create mode 100644 opendbc/car/honda/radar_steer_bypass.py
+ create mode 100644 opendbc/car/honda/tests/test_radar_steer_bypass.py
+
+diff --git a/opendbc/car/honda/carcontroller.py b/opendbc/car/honda/carcontroller.py
+index 9cd73c5a9..decc59a88 100644
+--- a/opendbc/car/honda/carcontroller.py
++++ b/opendbc/car/honda/carcontroller.py
+@@ -17,6 +17,7 @@ from opendbc.car.common.pid import PIDController
+ from opendbc.car.honda import lane_path
+ from opendbc.car.honda import hud_objects
+ from opendbc.car.honda.nidec_long_helpers import nidec_speed_lead_mps, nidec_speed_channel_pinned, nidec_set_speed_governed
++from opendbc.car.honda.radar_steer_bypass import RadarSteerBypass
+ 
+ VisualAlert = structs.CarControl.HUDControl.VisualAlert
+ LongCtrlState = structs.CarControl.Actuators.LongControlState
+@@ -242,6 +243,16 @@ class CarController(CarControllerBase):
+     self.tja_control = CP.carFingerprint in HONDA_BOSCH_TJA_CONTROL
+     self.param_writer = HondaParamWriter()
+ 
++    # Stock-ACC steering bypass (see radar_steer_bypass.py): STEERING_CONTROL is also sent straight to the EPS on
++    # the powertrain bus, carrying the counter the radar is about to use. That frame pins its counter, which
++    # reseeds the packer's running counter for 0xE4, so it gets a packer of its own: the bus-0 stream towards the
++    # radar must keep its own continuous counter or the radar rejects it.
++    self.pt_steer_bypass = None
++    if CP.flags & HondaFlags.BOSCH_PT_STEER_BYPASS and not CP.openpilotLongitudinalControl:
++      self.pt_steer_bypass = RadarSteerBypass()
++      self.pt_steer_packer = CANPacker(dbc_names[Bus.pt])
++      self.pt_steer_last_request = False
++
+     self.braking = False
+     self.brake_steady = 0.
+     self.brake_last = 0.
+@@ -653,6 +664,21 @@ class CarController(CarControllerBase):
+         can_sends.append((addr, dat, self.CAN.camera))
+ 
+     # Send steering command.
++    if self.pt_steer_bypass is not None:
++      # Panda firmware buffers bus-1 STEERING_CONTROL and triggers TX immediately after each radar
++      # 0xE4 RX (stamping radar_counter + 1) to avoid CAN bus-1 collisions. Only send on bus 1 while
++      # actively steering below ~75 kph (plus one clear frame on exit to drop the panda buffer immediately).
++      pt_bypass_active = CC.latActive and CS.out.vEgo < self.params.PT_STEER_BYPASS_MAX_VEGO
++      if pt_bypass_active or self.pt_steer_last_request:
++        feedback_valid = CS.steer_status == "NORMAL" and not CS.out.steeringPressed and \
++                         CS.out.vEgo > self.params.STEER_GLOBAL_MIN_SPEED
++        self.pt_steer_bypass.update(CS.radar_steer_counters, self.pt_steer_last_request, CS.steer_control_active, feedback_valid)
++        pt_counter = self.pt_steer_bypass.next_counter()
++        can_sends.append(hondacan.create_steering_control(self.pt_steer_packer, self.CAN, apply_torque if pt_bypass_active else 0,
++                                                          pt_bypass_active, self.tja_control,
++                                                          bus=self.CAN.pt, counter=pt_counter))
++        self.pt_steer_bypass.sent(pt_counter)
++      self.pt_steer_last_request = pt_bypass_active
+     can_sends.append(hondacan.create_steering_control(self.packer, self.CAN, apply_torque, CC.latActive, self.tja_control))
+ 
+     wind_brake_ms2 = np.interp(CS.out.vEgo, [0.0, 13.4, 22.4, 31.3, 40.2], [0.000, 0.049, 0.136, 0.267, 0.441]) # in m/s2 units
+diff --git a/opendbc/car/honda/carstate.py b/opendbc/car/honda/carstate.py
+index 7c3d98939..ebcce171d 100644
+--- a/opendbc/car/honda/carstate.py
++++ b/opendbc/car/honda/carstate.py
+@@ -44,6 +44,12 @@ class CarState(CarStateBase):
+       self.steer_status_msg = "STEER_STATUS"
+ 
+     self.steer_control_active = False  # whether EPS is reacting to steering messages
++    self.steer_status = "UNKNOWN"
++
++    # Stock-ACC steering bypass (see radar_steer_bypass.py): the radar's STEERING_CONTROL stream on the
++    # powertrain bus is observed so the car controller can race it with the counter it is about to use
++    self.pt_steer_bypass = bool(CP.flags & HondaFlags.BOSCH_PT_STEER_BYPASS) and not CP.openpilotLongitudinalControl
++    self.radar_steer_counters: list[int] = []
+ 
+     self.steer_status_values = defaultdict(lambda: "UNKNOWN", can_define.dv["STEER_STATUS"]["STEER_STATUS"])
+ 
+@@ -175,6 +181,12 @@ class CarState(CarStateBase):
+       ret.steerFaultTemporary = steer_status not in ("NORMAL", "LOW_SPEED_LOCKOUT", "NO_TORQUE_ALERT_2")
+ 
+     self.steer_control_active = bool(cp.vl[self.steer_status_msg]["STEER_CONTROL_ACTIVE"])
++    self.steer_status = steer_status
++
++    if self.pt_steer_bypass:
++      # every radar STEERING_CONTROL frame that arrived on the powertrain bus this tick, in order. openpilot's
++      # own 0xE4 transmissions are not looped back as RX, so these are the radar's frames only.
++      self.radar_steer_counters = [int(c) for c in cp.vl_all.get("STEERING_CONTROL", {}).get("COUNTER", [])]
+ 
+     if (self.CP.carFingerprint == CAR.ACURA_MDX_4G) and (steer_status == "TJA_LOW_SPEED_LOCKOUT"):
+       ret.steerFaultPermanent = False
+@@ -413,6 +425,10 @@ class CarState(CarStateBase):
+       # Both messages intentionally go silent (the radar is disabled, the camera ends up behind the
+       # open relay), so subscribe with NaN frequency to skip the alive/timeout checks.
+       pt_messages += [("ACC_CONTROL", float('nan')), ("STEERING_CONTROL", float('nan'))]
++    if self.pt_steer_bypass:
++      # the radar's STEERING_CONTROL on the powertrain bus, read via vl_all (which does not auto-subscribe).
++      # NaN frequency: it must not gate canValid, the stock stream is the radar's to keep alive.
++      pt_messages += [("STEERING_CONTROL", float('nan'))]
+     if CP.carFingerprint in HONDA_BOSCH_RADARLESS:
+       # HUD_OBJECTS is polled by the HudObjectTracker, but not every radarless camera emits it,
+       # so subscribe with NaN frequency to skip the alive/timeout checks.
+@@ -423,6 +439,10 @@ class CarState(CarStateBase):
+     }
+     if CP.flags & HondaFlags.HAS_BSM:
+       parsers[Bus.body] = CANParser(DBC[CP.carFingerprint][Bus.body], [], CanBus(CP).radar)
++    if self.pt_steer_bypass:
++      # the bypass has to follow the radar's counter wherever it goes, and the continuity of the radar's
++      # stream is not a canValid matter for openpilot, so skip the parser's counter check on it
++      parsers[Bus.pt].message_states[0xE4].ignore_counter = True
+     if self.CP.carFingerprint in HONDA_BOSCH_CANFD:
+       # These radar tick-reference messages are only read via vl_all, which (unlike vl) does not
+       # auto-subscribe messages, so they must be listed explicitly or they are never parsed.
+diff --git a/opendbc/car/honda/hondacan.py b/opendbc/car/honda/hondacan.py
+index 545017274..efe1703b5 100644
+--- a/opendbc/car/honda/hondacan.py
++++ b/opendbc/car/honda/hondacan.py
+@@ -123,7 +123,7 @@ def create_acc_commands(packer, CAN, enabled, active, accel, gas, stopping_count
+   return commands
+ 
+ 
+-def create_steering_control(packer, CAN, apply_torque, lkas_active, tja_control):
++def create_steering_control(packer, CAN, apply_torque, lkas_active, tja_control, bus=None, counter=None):
+   values = {
+     "STEER_TORQUE": apply_torque if lkas_active else 0,
+     "STEER_TORQUE_REQUEST": lkas_active,
+@@ -132,7 +132,12 @@ def create_steering_control(packer, CAN, apply_torque, lkas_active, tja_control)
+   if tja_control:
+     values["STEER_DOWN_TO_ZERO"] = lkas_active
+ 
+-  return packer.make_can_msg("STEERING_CONTROL", CAN.lkas, values)
++  if counter is not None:
++    # an explicit counter also reseeds the packer's running counter for this address, so callers
++    # that pin the counter must use a packer dedicated to that stream (see radar_steer_bypass.py)
++    values["COUNTER"] = counter
++
++  return packer.make_can_msg("STEERING_CONTROL", CAN.lkas if bus is None else bus, values)
+ 
+ 
+ def create_bosch_supplemental_1(packer, CAN):
+diff --git a/opendbc/car/honda/interface.py b/opendbc/car/honda/interface.py
+index 196a8f120..7463a074a 100755
+--- a/opendbc/car/honda/interface.py
++++ b/opendbc/car/honda/interface.py
+@@ -163,8 +163,11 @@ class CarInterface(CarInterfaceBase):
+       CarInterfaceBase.configure_torque_tune(candidate, ret.lateralTuning)
+       CarControllerParams.BOSCH_GAS_LOOKUP_V = [0, 2000]
+       if not ret.openpilotLongitudinalControl:
+-        # When using stock ACC, the radar intercepts and filters steering commands the EPS would otherwise accept
+-        ret.minSteerSpeed = 70. * CV.KPH_TO_MS
++        if ret.flags & HondaFlags.BOSCH_PT_STEER_BYPASS:
++          ret.minSteerSpeed = 3.5 * CV.MPH_TO_MS
++        else:
++          # When using stock ACC, the radar intercepts and filters steering commands the EPS would otherwise accept
++          ret.minSteerSpeed = 70. * CV.KPH_TO_MS
+ 
+     elif candidate == CAR.HONDA_ODYSSEY:
+       ret.lateralTuning.pid.kpV, ret.lateralTuning.pid.kiV = [[0.28], [0.08]]
+@@ -204,8 +207,11 @@ class CarInterface(CarInterfaceBase):
+       ret.steerActuatorDelay = 0.15
+       CarControllerParams.BOSCH_GAS_LOOKUP_V = [0, 2000]
+       if not ret.openpilotLongitudinalControl:
+-        # When using stock ACC, the radar intercepts and filters steering commands the EPS would otherwise accept
+-        ret.minSteerSpeed = 70. * CV.KPH_TO_MS
++        if ret.flags & HondaFlags.BOSCH_PT_STEER_BYPASS:
++          ret.minSteerSpeed = 3.5 * CV.MPH_TO_MS
++        else:
++          # When using stock ACC, the radar intercepts and filters steering commands the EPS would otherwise accept
++          ret.minSteerSpeed = 70. * CV.KPH_TO_MS
+ 
+     elif candidate == CAR.HONDA_ACCORD_9G: # source mlocoteta
+       ret.steerActuatorDelay = 0.3
+@@ -276,6 +282,12 @@ class CarInterface(CarInterfaceBase):
+       ret.safetyConfigs[-1].safetyParam |= HondaSafetyFlags.NIDEC_HYBRID.value
+     if candidate == CAR.ACURA_RLX_HYBRID:
+       ret.safetyConfigs[-1].safetyParam |= HondaSafetyFlags.RLX_STEER_BRIDGE.value
++    # Only with stock ACC: with openpilot longitudinal the radar is disabled and STEERING_CONTROL already
++    # goes straight to the powertrain bus (see CanBus.lkas), so there is no radar copy to race
++    if ret.flags & HondaFlags.BOSCH_PT_STEER_BYPASS and not ret.openpilotLongitudinalControl:
++      ret.safetyConfigs[-1].safetyParam |= HondaSafetyFlags.BOSCH_PT_STEER_BYPASS.value
++      # Bypass sends torque past the radar's ~70 kph blank; EPS still steers from ~3.5 mph with stock ACC.
++      ret.minSteerSpeed = 3.5 * CV.MPH_TO_MS
+ 
+     # min speed to enable ACC. if car can do stop and go, then set enabling speed
+     # to a negative value, so it won't matter. Otherwise, add 0.5 mph margin to not
+diff --git a/opendbc/car/honda/radar_steer_bypass.py b/opendbc/car/honda/radar_steer_bypass.py
+new file mode 100644
+index 000000000..92a0c859d
+--- /dev/null
++++ b/opendbc/car/honda/radar_steer_bypass.py
+@@ -0,0 +1,185 @@
++"""
++Honda Bosch powertrain-bus steering bypass (HondaFlags.BOSCH_PT_STEER_BYPASS, stock ACC only).
++
++On the ACURA_RDX_3G_MMR, ACURA_MDX_4G, HONDA_ODYSSEY_5G_MMR and ACURA_TLX_2G the radar sits between
++the camera bus (where openpilot's STEERING_CONTROL goes, CanBus.lkas) and the powertrain bus the EPS
++listens on. It re-authors STEERING_CONTROL (0xE4) onto the powertrain bus at 100 Hz with its own 2-bit
++counter, and below ~70 kph it blanks the torque, so with stock ACC these cars do not steer at low speed
++even though the EPS itself accepts torque down to ~3 mph.
++
++The EPS acts on the first STEERING_CONTROL it sees for a counter value and ignores a repeat of that
++counter. So, in addition to the normal frame towards the radar, the car controller sends openpilot's
++torque directly on the powertrain bus carrying the counter the radar is about to use, so that our frame
++is the one the EPS acts on and the radar's copy is the repeat that gets ignored.
++
++Timing. The radar's frames reach the car controller inside the 100 Hz `can` packets, which carry no
++per-frame timestamps, and our own frame leaves ~TX_LATENCY_MS after the packet (card -> pandad -> USB
++-> bus). We therefore cannot place our frame at an arbitrary point inside the radar's 10 ms gap; what we
++can do is pick the counter so that our frame always leads the radar frame that carries the same counter:
++  - if the radar's next frame lands after our transmit, send last_radar + 1 (we lead it by up to ~6 ms);
++  - if it lands before our transmit (right after the poll), the radar's +1 is already consumed by the time
++    ours gets out, so send last_radar + 2 and lead the frame after it instead.
++Where the radar's frame sits inside the poll period is only observable through aliasing between the
++radar's 100 Hz and pandad's 100 Hz poll: a poll holding two radar frames means the newest landed just
++before the poll (next one a full period out), a poll holding none means the frame slipped past the poll
++and lands right after it. Between these wrap events the phase drifts linearly at the clock mismatch,
++which is estimated from the interval between wraps, so the +1 / +2 switch mid-cycle is predicted too.
++In recorded routes the two clocks are close enough that the frame sits near a poll boundary for long
++stretches and jitters across it, showing up as double/empty poll pairs: each one is a real flip of which
++side of our transmit the radar's next frame lands on, and is tracked as such (with zero drift).
++
++The EPS reports whether it is acting on a torque request (STEER_STATUS.STEER_CONTROL_ACTIVE). While we
++request torque and the EPS stays inactive we are losing the race, and the transmit-latency estimate is
++pushed across the modeled phase so the offset flips. This closes the loop on everything the model
++cannot see (actual latency, poll jitter, an EPS that dedupes differently than assumed).
++"""
++
++from collections import deque
++
++COUNTER_MOD = 4  # STEERING_CONTROL.COUNTER is 2 bits
++PERIOD_MS = 10.0  # STEERING_CONTROL is 100 Hz
++
++# nominal time from the `can` packet timestamp to our frame being on the powertrain bus
++TX_LATENCY_MS = 4.0
++# a feedback correction moves the latency estimate this far across the modeled phase; the clamp is
++# wide enough that a correction at either phase anchor (0 / PERIOD_MS) still flips the offset
++LATENCY_FLIP_MARGIN_MS = 1.0
++LATENCY_MIN_MS = -LATENCY_FLIP_MARGIN_MS
++LATENCY_MAX_MS = PERIOD_MS + LATENCY_FLIP_MARGIN_MS
++
++# clock mismatch between the radar and pandad; 1% is far beyond any crystal, so this only binds on jitter
++MAX_DRIFT_MS_PER_TICK = 0.1
++# two same-kind wraps closer than this are poll jitter, not a full phase cycle
++MIN_WRAP_INTERVAL_TICKS = 100
++# radar frames missing for this many ticks: no phase model, free-run our own counter
++RADAR_STALE_TICKS = 5
++
++# EPS feedback: judge the race over a window of requesting ticks, after letting the EPS settle
++FEEDBACK_SETTLE_TICKS = 10
++FEEDBACK_WINDOW_TICKS = 10
++# alternating accept/ignore (a wrong +2 under a same-as-last dedupe) shows up as ~half inactive
++FEEDBACK_MIN_INACTIVE_TICKS = 4
++
++
++class RadarSteerBypass:
++  def __init__(self):
++    self.last_radar_counter: int | None = None
++    self.ticks_since_radar = RADAR_STALE_TICKS
++    self.last_sent_counter: int | None = None
++
++    # phase model: estimated time from the poll to the radar's next frame
++    self.lead_ms: float | None = None
++    # per-tick change of lead_ms: negative when the radar runs faster than the poll
++    self.drift_ms_per_tick = 0.0
++    self.last_wrap_kind = 0  # -1: double poll (radar faster), +1: empty poll (radar slower)
++    self.ticks_since_wrap = 0
++    # phase state saved at an empty poll, restored if the next poll shows the frame was dropped rather than slipped
++    self.pre_empty_poll: tuple[int, float | None, float, int, int] | None = None
++    self.tx_latency_ms = TX_LATENCY_MS
++    # used until the first wrap event gives the model something to work with
++    self.unmodeled_offset = 1
++
++    self.eps_history: deque[bool] = deque(maxlen=FEEDBACK_WINDOW_TICKS)
++    self.settle_ticks = FEEDBACK_SETTLE_TICKS
++
++  @property
++  def offset(self) -> int:
++    if self.lead_ms is None:
++      return self.unmodeled_offset
++    return 1 if self.lead_ms > self.tx_latency_ms else 2
++
++  def update(self, radar_counters: list[int], requesting: bool, eps_active: bool, feedback_valid: bool) -> None:
++    """
++    radar_counters: COUNTER of every radar STEERING_CONTROL seen on the powertrain bus this tick, in order
++    requesting: whether our frames of the last ticks carried STEER_TORQUE_REQUEST
++    eps_active: STEER_STATUS.STEER_CONTROL_ACTIVE this tick
++    feedback_valid: EPS inactivity can be read as losing the race (no driver override, no steer fault, above
++                    the EPS's own low-speed lockout)
++    """
++    self._update_phase(radar_counters)
++    self._update_feedback(requesting, eps_active, feedback_valid)
++
++  def _update_phase(self, radar_counters: list[int]) -> None:
++    had_radar = self.ticks_since_radar == 0
++    prev_radar_counter = self.last_radar_counter
++    if radar_counters:
++      self.last_radar_counter = int(radar_counters[-1]) % COUNTER_MOD
++      self.ticks_since_radar = 0
++    else:
++      self.ticks_since_radar += 1
++    self.ticks_since_wrap += 1
++
++    if self.pre_empty_poll is not None:
++      # tick after an empty poll: a slipped frame shows up now with the next counter; a jump of two means the
++      # radar frame was lost outright and the phase did not move, so undo the anchor
++      counter_before_empty, lead, drift, wrap_kind, ticks_since_wrap = self.pre_empty_poll
++      self.pre_empty_poll = None
++      if len(radar_counters) == 1 and self.last_radar_counter == (counter_before_empty + 2) % COUNTER_MOD:
++        self.lead_ms, self.drift_ms_per_tick, self.last_wrap_kind = lead, drift, wrap_kind
++        self.ticks_since_wrap = ticks_since_wrap + 2
++        if self.lead_ms is not None:
++          self.lead_ms = min(max(self.lead_ms + 2 * self.drift_ms_per_tick, 0.0), PERIOD_MS)
++        return
++
++    wrap = 0
++    if len(radar_counters) >= 2:
++      wrap = -1
++    elif not radar_counters and had_radar:
++      wrap = 1
++      # had_radar implies a counter has been seen
++      self.pre_empty_poll = (prev_radar_counter or 0, self.lead_ms, self.drift_ms_per_tick, self.last_wrap_kind,
++                             self.ticks_since_wrap - 1)
++
++    if wrap != 0:
++      if wrap == self.last_wrap_kind and self.ticks_since_wrap >= MIN_WRAP_INTERVAL_TICKS:
++        self.drift_ms_per_tick = min(PERIOD_MS / self.ticks_since_wrap, MAX_DRIFT_MS_PER_TICK)
++      # the wrap kind is the drift direction even when its magnitude is not known yet
++      self.drift_ms_per_tick = wrap * abs(self.drift_ms_per_tick)
++      self.lead_ms = PERIOD_MS if wrap < 0 else 0.0
++      self.last_wrap_kind = wrap
++      self.ticks_since_wrap = 0
++    elif self.ticks_since_radar > RADAR_STALE_TICKS:
++      self.lead_ms = None
++    elif self.lead_ms is not None:
++      self.lead_ms = min(max(self.lead_ms + self.drift_ms_per_tick, 0.0), PERIOD_MS)
++
++  def _update_feedback(self, requesting: bool, eps_active: bool, feedback_valid: bool) -> None:
++    if not (requesting and feedback_valid):
++      self.eps_history.clear()
++      self.settle_ticks = FEEDBACK_SETTLE_TICKS
++      return
++    if self.settle_ticks > 0:
++      self.settle_ticks -= 1
++      return
++    self.eps_history.append(eps_active)
++    if len(self.eps_history) == FEEDBACK_WINDOW_TICKS and \
++         sum(1 for active in self.eps_history if not active) >= FEEDBACK_MIN_INACTIVE_TICKS:
++      self._flip_offset()
++      self.eps_history.clear()
++      self.settle_ticks = FEEDBACK_SETTLE_TICKS
++
++  def _flip_offset(self) -> None:
++    # losing the race with the current offset: the modeled lead is on the wrong side of our transmit
++    # latency, so move the latency estimate across it (the lead itself is anchored by the radar stream)
++    if self.lead_ms is None:
++      self.unmodeled_offset = 2 if self.unmodeled_offset == 1 else 1
++    elif self.offset == 1:
++      self.tx_latency_ms = min(self.lead_ms + LATENCY_FLIP_MARGIN_MS, LATENCY_MAX_MS)
++    else:
++      self.tx_latency_ms = max(self.lead_ms - LATENCY_FLIP_MARGIN_MS, LATENCY_MIN_MS)
++
++  def next_counter(self) -> int:
++    if self.last_radar_counter is not None and self.ticks_since_radar == 0:
++      counter = (self.last_radar_counter + self.offset) % COUNTER_MOD
++      if counter == self.last_sent_counter:
++        # the offset just stepped down: the EPS has already consumed this counter from us, move on
++        counter = (counter + 1) % COUNTER_MOD
++    elif self.last_sent_counter is not None:
++      # the radar's frame slipped past this poll (or the stream is gone): keep our sequence running
++      counter = (self.last_sent_counter + 1) % COUNTER_MOD
++    else:
++      counter = 0
++    return counter
++
++  def sent(self, counter: int) -> None:
++    self.last_sent_counter = counter
+diff --git a/opendbc/car/honda/tests/test_radar_steer_bypass.py b/opendbc/car/honda/tests/test_radar_steer_bypass.py
+new file mode 100644
+index 000000000..87125834d
+--- /dev/null
++++ b/opendbc/car/honda/tests/test_radar_steer_bypass.py
+@@ -0,0 +1,315 @@
++import unittest
++
++from opendbc.can import CANPacker
++from opendbc.car import Bus, DT_CTRL, CanData, structs
++from opendbc.car.car_helpers import interfaces
++from opendbc.car.honda.values import CAR, DBC, HondaFlags, HondaSafetyFlags, CarControllerParams
++from opendbc.car.common.conversions import Conversions as CV
++from opendbc.car.honda.radar_steer_bypass import (RadarSteerBypass, COUNTER_MOD, PERIOD_MS, TX_LATENCY_MS, RADAR_STALE_TICKS,
++                                                  FEEDBACK_SETTLE_TICKS, FEEDBACK_WINDOW_TICKS, MIN_WRAP_INTERVAL_TICKS)
++
++STEERING_CONTROL = 0xE4
++BYPASS_CARS = (CAR.ACURA_RDX_3G_MMR, CAR.ACURA_MDX_4G, CAR.HONDA_ODYSSEY_5G_MMR, CAR.ACURA_TLX_2G)
++
++
++class RadarSim:
++  """
++  A radar putting STEERING_CONTROL on the powertrain bus every radar_period_ms, polled every PERIOD_MS by pandad.
++  Returns, per poll, the counters of the frames that landed since the previous poll. first_frame_ms is the radar
++  frame's offset from the first poll, i.e. the initial phase.
++  """
++  def __init__(self, radar_period_ms: float = PERIOD_MS, first_frame_ms: float = 5.0, counter: int = 0):
++    self.radar_period_ms = radar_period_ms
++    self.next_frame_ms = first_frame_ms
++    self.counter = counter
++    self.poll_ms = 0.0
++    self.dropped = 0
++
++  def poll(self) -> list[int]:
++    self.poll_ms += PERIOD_MS
++    frames = []
++    while self.next_frame_ms <= self.poll_ms:
++      if self.dropped > 0:
++        self.dropped -= 1
++      else:
++        frames.append(self.counter)
++      self.counter = (self.counter + 1) % COUNTER_MOD
++      self.next_frame_ms += self.radar_period_ms
++    return frames
++
++  def next_frame_lead_ms(self) -> float:
++    # time from the poll that just happened to the radar's next frame
++    return self.next_frame_ms - self.poll_ms
++
++
++def run(bypass: RadarSteerBypass, sim: RadarSim, ticks: int, requesting=True, eps_active=True, feedback_valid=True):
++  sent = []
++  for _ in range(ticks):
++    bypass.update(sim.poll(), requesting, eps_active, feedback_valid)
++    counter = bypass.next_counter()
++    bypass.sent(counter)
++    sent.append(counter)
++  return sent
++
++
++def run_until_poll_count(bypass: RadarSteerBypass, sim: RadarSim, count: int, max_ticks: int = 1000):
++  # advance until a poll holds exactly `count` radar frames (0: the frame slipped past the poll, 2: two landed in one)
++  for _ in range(max_ticks):
++    frames = sim.poll()
++    bypass.update(frames, True, True, True)
++    counter = bypass.next_counter()
++    bypass.sent(counter)
++    if len(frames) == count:
++      return counter
++  raise AssertionError(f"no poll with {count} frames within {max_ticks} ticks")
++
++
++def steer_counter(dat: bytes) -> int:
++  # STEERING_CONTROL.COUNTER is bits 37..36: the high nibble of byte 4 (the low nibble is the checksum)
++  return (dat[4] >> 4) & 0x3
++
++
++class TestCounterPrediction(unittest.TestCase):
++  def test_radar_frame_after_our_transmit_sends_next_counter(self):
++    # radar frame lands 7 ms after the poll, well after our ~4 ms transmit: the radar's next frame is last + 1
++    bypass = RadarSteerBypass()
++    sim = RadarSim(first_frame_ms=7.0)
++    sent = run(bypass, sim, 20)
++    self.assertEqual(bypass.offset, 1)
++    assert bypass.last_radar_counter is not None
++    self.assertEqual(sent[-1], (bypass.last_radar_counter + 1) % COUNTER_MOD)
++    # the stream we hand the EPS is continuous
++    for prev, cur in zip(sent[1:-1], sent[2:], strict=True):
++      self.assertEqual(cur, (prev + 1) % COUNTER_MOD)
++
++  def test_empty_poll_means_radar_frame_lands_before_our_transmit(self):
++    # radar slightly slower than the poll: the frame slides later each tick until one poll has none. That frame
++    # lands right after the poll, before our frame gets out, so the counter to beat is last + 2.
++    bypass = RadarSteerBypass()
++    sim = RadarSim(radar_period_ms=PERIOD_MS + 0.05, first_frame_ms=9.8)
++    counter = run_until_poll_count(bypass, sim, 0)
++    self.assertEqual(bypass.lead_ms, 0.0)
++    self.assertEqual(bypass.offset, 2)
++    # the slipped frame lands within the next ms, before ours: we lead the one after it
++    self.assertLess(sim.next_frame_lead_ms(), TX_LATENCY_MS)
++    assert bypass.last_radar_counter is not None
++    self.assertEqual(counter, (bypass.last_radar_counter + 2) % COUNTER_MOD)
++    # which is the counter the radar puts on the frame after the slipped one
++    self.assertEqual(counter, (sim.counter + 1) % COUNTER_MOD)
++
++  def test_double_poll_means_full_period_lead(self):
++    # radar slightly faster than the poll: eventually two frames fall in one poll; the newest landed just before
++    # the poll so the radar's next frame is a full period away and last + 1 wins comfortably
++    bypass = RadarSteerBypass()
++    sim = RadarSim(radar_period_ms=PERIOD_MS - 0.05, first_frame_ms=0.1)
++    counter = run_until_poll_count(bypass, sim, 2)
++    self.assertEqual(bypass.lead_ms, PERIOD_MS)
++    self.assertEqual(bypass.offset, 1)
++    self.assertGreater(sim.next_frame_lead_ms(), TX_LATENCY_MS)
++    assert bypass.last_radar_counter is not None
++    self.assertEqual(counter, (bypass.last_radar_counter + 1) % COUNTER_MOD)
++    self.assertEqual(counter, sim.counter)
++
++  def test_no_repeated_counter_when_offset_steps_down(self):
++    bypass = RadarSteerBypass()
++    bypass.last_radar_counter = 0
++    bypass.ticks_since_radar = 0
++    bypass.last_sent_counter = 2  # sent with offset 2 last tick
++    bypass.unmodeled_offset = 1
++    # radar now reports 1; +1 would repeat the 2 the EPS has already consumed from us
++    bypass._update_phase([1])
++    self.assertEqual(bypass.next_counter(), 3)
++
++  def test_stale_radar_free_runs_our_counter(self):
++    bypass = RadarSteerBypass()
++    sim = RadarSim(first_frame_ms=7.0)
++    run(bypass, sim, 5)
++    last = bypass.last_sent_counter
++    assert last is not None
++    for i in range(1, RADAR_STALE_TICKS + 5):
++      bypass.update([], True, True, True)
++      counter = bypass.next_counter()
++      bypass.sent(counter)
++      self.assertEqual(counter, (last + i) % COUNTER_MOD)
++    self.assertIsNone(bypass.lead_ms)
++
++  def test_dropped_frame_is_not_a_phase_wrap(self):
++    bypass = RadarSteerBypass()
++    sim = RadarSim(radar_period_ms=PERIOD_MS - 0.05, first_frame_ms=0.1)
++    run_until_poll_count(bypass, sim, 2)  # anchors lead at a full period
++    run(bypass, sim, 50)
++    lead_before = bypass.lead_ms
++    assert lead_before is not None
++    sim.dropped = 1
++    run(bypass, sim, 1)
++    self.assertEqual(bypass.lead_ms, 0.0)  # provisionally read as a wrap
++    run(bypass, sim, 1)
++    # the next frame skipped a counter: the frame was lost, the phase model is restored
++    lead_after = bypass.lead_ms
++    assert lead_after is not None
++    self.assertAlmostEqual(lead_after, lead_before + 2 * bypass.drift_ms_per_tick, places=6)
++    self.assertEqual(bypass.offset, 1)
++
++
++class TestPhaseDrift(unittest.TestCase):
++  def test_drift_is_learned_and_switch_is_predicted(self):
++    # radar runs 0.02 ms/tick slow (2000 ppm, exaggerated to keep the test short): the lead grows from 0 after
++    # each empty poll and the model must predict when it crosses the transmit latency and flip to +1
++    drift = 0.02
++    bypass = RadarSteerBypass()
++    sim = RadarSim(radar_period_ms=PERIOD_MS + drift, first_frame_ms=9.9)
++    # two full cycles so that the second empty poll gives a drift estimate
++    ticks_per_cycle = int(round(PERIOD_MS / drift))
++    self.assertGreaterEqual(ticks_per_cycle, MIN_WRAP_INTERVAL_TICKS)
++    run(bypass, sim, 2 * ticks_per_cycle + 10)
++    self.assertAlmostEqual(bypass.drift_ms_per_tick, drift, delta=drift * 0.1)
++    self.assertEqual(bypass.last_wrap_kind, 1)
++    # just after the wrap the radar's frame beats our transmit, so +2
++    self.assertEqual(bypass.offset, 2)
++    # walk forward until the modeled lead passes the latency: the model flips to +1 and the simulated radar
++    # frame really does land after our transmit by then
++    for _ in range(ticks_per_cycle):
++      if bypass.offset == 1:
++        break
++      run(bypass, sim, 1)
++    self.assertEqual(bypass.offset, 1)
++    self.assertGreater(sim.next_frame_lead_ms(), TX_LATENCY_MS * 0.9)
++
++  def test_offset_follows_true_phase_over_a_cycle(self):
++    # with the drift learned, compare the model's +1/+2 choice against the simulated truth every tick of a cycle
++    drift = 0.02
++    bypass = RadarSteerBypass()
++    sim = RadarSim(radar_period_ms=PERIOD_MS - drift, first_frame_ms=0.05)
++    ticks_per_cycle = int(round(PERIOD_MS / drift))
++    run(bypass, sim, 2 * ticks_per_cycle + 5)
++    wrong = 0
++    for _ in range(ticks_per_cycle):
++      run(bypass, sim, 1)
++      truth = 1 if sim.next_frame_lead_ms() > TX_LATENCY_MS else 2
++      if bypass.offset != truth:
++        wrong += 1
++    # the boundary itself is unobservable to within the drift estimate's error
++    self.assertLess(wrong, 0.05 * ticks_per_cycle)
++
++
++class TestEpsFeedback(unittest.TestCase):
++  def test_losing_race_flips_offset(self):
++    bypass = RadarSteerBypass()
++    sim = RadarSim(first_frame_ms=7.0)
++    run(bypass, sim, 5)
++    self.assertEqual(bypass.offset, 1)
++    # EPS never goes active while we request: after the settle + window, the latency estimate is pushed past the lead
++    run(bypass, sim, FEEDBACK_SETTLE_TICKS + FEEDBACK_WINDOW_TICKS, eps_active=False)
++    self.assertEqual(bypass.offset, 2)
++    # and back again if that does not help either
++    run(bypass, sim, FEEDBACK_SETTLE_TICKS + FEEDBACK_WINDOW_TICKS, eps_active=False)
++    self.assertEqual(bypass.offset, 1)
++
++  def test_flip_works_at_both_phase_anchors(self):
++    for poll_count, period, expected_offset in ((2, PERIOD_MS - 0.05, 1), (0, PERIOD_MS + 0.05, 2)):
++      bypass = RadarSteerBypass()
++      sim = RadarSim(radar_period_ms=period, first_frame_ms=5.0)
++      run_until_poll_count(bypass, sim, poll_count)
++      self.assertEqual(bypass.offset, expected_offset, (poll_count, period))
++      run(bypass, sim, FEEDBACK_SETTLE_TICKS + FEEDBACK_WINDOW_TICKS, eps_active=False)
++      self.assertNotEqual(bypass.offset, expected_offset, (poll_count, period))
++
++  def test_alternating_acceptance_counts_as_losing(self):
++    bypass = RadarSteerBypass()
++    sim = RadarSim(first_frame_ms=7.0)
++    run(bypass, sim, 5)
++    for i in range(FEEDBACK_SETTLE_TICKS + FEEDBACK_WINDOW_TICKS):
++      run(bypass, sim, 1, eps_active=bool(i % 2))
++    self.assertEqual(bypass.offset, 2)
++
++  def test_feedback_ignored_when_not_requesting_or_invalid(self):
++    bypass = RadarSteerBypass()
++    sim = RadarSim(first_frame_ms=7.0)
++    run(bypass, sim, 5)
++    run(bypass, sim, 3 * (FEEDBACK_SETTLE_TICKS + FEEDBACK_WINDOW_TICKS), requesting=False, eps_active=False)
++    self.assertEqual(bypass.offset, 1)
++    run(bypass, sim, 3 * (FEEDBACK_SETTLE_TICKS + FEEDBACK_WINDOW_TICKS), eps_active=False, feedback_valid=False)
++    self.assertEqual(bypass.offset, 1)
++
++  def test_healthy_eps_does_not_flip(self):
++    bypass = RadarSteerBypass()
++    sim = RadarSim(first_frame_ms=7.0)
++    run(bypass, sim, 500, eps_active=True)
++    self.assertEqual(bypass.offset, 1)
++    self.assertEqual(bypass.tx_latency_ms, TX_LATENCY_MS)
++
++
++class TestCarController(unittest.TestCase):
++  def _interface(self, car, alpha_long):
++    fingerprint = {bus: {} for bus in range(7)}
++    CarInterface = interfaces[car]
++    CP = CarInterface.get_params(car, fingerprint, [], alpha_long=alpha_long, is_release=False, docs=False)
++    CP_SP = CarInterface.get_params_sp(CP, car, fingerprint, [], alpha_long=alpha_long, is_release_sp=False, docs=False)
++    return CarInterface(CP, CP_SP)
++
++  def test_flag_limited_to_the_four_cars(self):
++    flagged = {c for c in CAR if c.config.flags & HondaFlags.BOSCH_PT_STEER_BYPASS}
++    self.assertEqual(flagged, set(BYPASS_CARS))
++
++  def test_safety_param_only_with_stock_acc(self):
++    for car in BYPASS_CARS:
++      self.assertTrue(self._interface(car, False).CP.safetyConfigs[-1].safetyParam & HondaSafetyFlags.BOSCH_PT_STEER_BYPASS)
++      self.assertFalse(self._interface(car, True).CP.safetyConfigs[-1].safetyParam & HondaSafetyFlags.BOSCH_PT_STEER_BYPASS)
++    self.assertFalse(self._interface(CAR.HONDA_ACCORD, False).CP.safetyConfigs[-1].safetyParam & HondaSafetyFlags.BOSCH_PT_STEER_BYPASS)
++
++  def test_steering_control_sent_on_both_buses_tracking_the_radar(self):
++    for car in BYPASS_CARS:
++      with self.subTest(car=car):
++        CI = self._interface(car, alpha_long=False)
++        radar = CANPacker(DBC[car][Bus.pt])
++        CC = structs.CarControl()
++        CC.enabled = True
++        CC.latActive = True
++        CC = CC.as_reader()
++        CC_SP = structs.CarControlSP()
++        radar_counter = 2
++        now_nanos = 0
++        bus0_counters, bus1_counters = [], []
++        for _ in range(8):
++          # the radar's STEERING_CONTROL on the powertrain bus (bus 1), one per tick
++          radar_frame = radar.make_can_msg("STEERING_CONTROL", 1, {"COUNTER": radar_counter})
++          CI.update([(now_nanos, [CanData(radar_frame[0], radar_frame[1], 1)])])
++          _, can_sends = CI.apply(CC, CC_SP, now_nanos)
++          steer = [m for m in can_sends if m[0] == STEERING_CONTROL]
++          self.assertEqual([m[2] for m in steer], [1, 0])  # direct-to-EPS frame first, then the one for the radar
++          bus1_counters.append(steer_counter(steer[0][1]))
++          bus0_counters.append(steer_counter(steer[1][1]))
++          # same torque payload on both
++          self.assertEqual(steer[0][1][:4], steer[1][1][:4])
++          self.assertEqual(bus1_counters[-1], (radar_counter + 1) % COUNTER_MOD)
++          radar_counter = (radar_counter + 1) % COUNTER_MOD
++          now_nanos += int(DT_CTRL * 1e9)
++        # the bus-0 stream towards the radar keeps its own continuous counter, undisturbed by the pinned one
++        for prev, cur in zip(bus0_counters[:-1], bus0_counters[1:], strict=True):
++          self.assertEqual(cur, (prev + 1) % COUNTER_MOD)
++
++  def test_pt_bypass_max_speed_overlaps_the_radar_cutoff(self):
++    # the radar starts passing torque somewhere above ~70 kph: keep racing it a little past that, so there is
++    # no band where neither path steers
++    self.assertEqual(CarControllerParams.PT_STEER_BYPASS_MAX_VEGO, 21.0)
++    self.assertGreater(CarControllerParams.PT_STEER_BYPASS_MAX_VEGO, 70. * CV.KPH_TO_MS)
++
++  def test_min_steerspeed_with_stock_acc_on_bypass_cars(self):
++    for car in BYPASS_CARS:
++      CP = self._interface(car, alpha_long=False).CP
++      self.assertFalse(CP.openpilotLongitudinalControl)
++      self.assertAlmostEqual(CP.minSteerSpeed, 3.5 * CV.MPH_TO_MS)
++
++  def test_no_bypass_with_openpilot_longitudinal(self):
++    CI = self._interface(CAR.ACURA_MDX_4G, alpha_long=True)
++    self.assertIsNone(CI.CC.pt_steer_bypass)
++    CC = structs.CarControl()
++    CC.enabled = True
++    CC.latActive = True
++    CI.update([])
++    _, can_sends = CI.apply(CC.as_reader(), structs.CarControlSP(), 0)
++    self.assertEqual(len([m for m in can_sends if m[0] == STEERING_CONTROL]), 1)
++
++
++if __name__ == "__main__":
++  unittest.main()
+diff --git a/opendbc/car/honda/values.py b/opendbc/car/honda/values.py
+index 1616d5e46..9f680bb4d 100644
+--- a/opendbc/car/honda/values.py
++++ b/opendbc/car/honda/values.py
+@@ -39,6 +39,9 @@ class CarControllerParams:
+   STEER_DELTA_UP = 3  # min/max in 0.33s for all Honda
+   STEER_DELTA_DOWN = 3
+   STEER_GLOBAL_MIN_SPEED = 3 * CV.MPH_TO_MS
++  # Radar blanks torque below ~70 kph; race its bus-1 copy up to ~75 kph so the two paths overlap rather than
++  # leave a band where neither steers (stock ACC + BOSCH_PT_STEER_BYPASS).
++  PT_STEER_BYPASS_MAX_VEGO = 21.0  # m/s
+ 
+   def __init__(self, CP):
+     # CarParams.lateralParams is deprecated upstream, so the per-platform torque command range lives here.
+@@ -100,6 +103,8 @@ class HondaSafetyFlags(IntFlag):
+   # RLX: a bridge panda relays the stock camera's LKAS_HUD from the steer bus onto the powertrain bus
+   RLX_STEER_BRIDGE = 64
+   NO_ENGINE_DATA_MSG = 128
++  # Bosch stock ACC: STEERING_CONTROL is also sent directly on the powertrain bus (see radar_steer_bypass.py)
++  BOSCH_PT_STEER_BYPASS = 256
+ 
+ 
+ class HondaFlags(IntFlag):
+@@ -125,6 +130,10 @@ class HondaFlags(IntFlag):
+   BOSCH_TJA_CONTROL = 4096
+   LKAS_MINSPEED_CUTOFF = 8192
+   HYBRID_ALT_BRAKEHOLD = 16384  # Some Nidec Hybrids use a different brakehold
++  # Bosch with stock ACC: the radar re-authors STEERING_CONTROL onto the powertrain bus and blanks the
++  # torque below ~70 kph, so openpilot also sends it directly on the powertrain bus, racing the radar's
++  # copy for the counter the EPS accepts first (see radar_steer_bypass.py)
++  BOSCH_PT_STEER_BYPASS = 32768
+ 
+ 
+ # Car button codes
+@@ -295,7 +304,7 @@ class CAR(Platforms):
+     [HondaCarDocs("Acura RDX 2022-24", "All", min_steer_speed=70. * CV.KPH_TO_MS)],
+     CarSpecs(wheelbase=2.75, centerToFrontRatio=0.41, steerRatio=16.2),
+     {Bus.pt: 'acura_rdx_2020_can_generated'},
+-    flags=HondaFlags.BOSCH_ALT_RADAR,
++    flags=HondaFlags.BOSCH_ALT_RADAR | HondaFlags.BOSCH_PT_STEER_BYPASS,
+   )
+   HONDA_INSIGHT = HondaBoschPlatformConfig(
+     [HondaCarDocs("Honda Insight 2019-22", "All", min_steer_speed=3. * CV.MPH_TO_MS)],
+@@ -337,7 +346,7 @@ class CAR(Platforms):
+     [HondaCarDocs("Acura MDX 2022-24", "All")],
+     CarSpecs(wheelbase=2.89, steerRatio=15.8, centerToFrontRatio=0.428),  # as spec
+     {Bus.pt: 'honda_common_canfd_generated'}, # not CANFD car but shares same dbc
+-    flags=HondaFlags.BOSCH_ALT_RADAR | HondaFlags.BOSCH_TJA_CONTROL,
++    flags=HondaFlags.BOSCH_ALT_RADAR | HondaFlags.BOSCH_TJA_CONTROL | HondaFlags.BOSCH_PT_STEER_BYPASS,
+   )
+   # mid-model refresh
+   ACURA_MDX_4G_MMR = HondaBoschCANFDPlatformConfig(
+@@ -348,13 +357,13 @@ class CAR(Platforms):
+     [HondaCarDocs("Honda Odyssey 2021-26", "All", min_steer_speed=70. * CV.KPH_TO_MS)],
+     CarSpecs(wheelbase=3.00, steerRatio=19.4, centerToFrontRatio=0.41),
+     {Bus.pt: 'acura_rdx_2020_can_generated'},
+-    flags=HondaFlags.BOSCH_ALT_RADAR,
++    flags=HondaFlags.BOSCH_ALT_RADAR | HondaFlags.BOSCH_PT_STEER_BYPASS,
+   )
+   ACURA_TLX_2G = HondaBoschPlatformConfig(
+     [HondaCarDocs("Acura TLX 2021-22", "All")],
+     CarSpecs(wheelbase=2.87, steerRatio=14.0, centerToFrontRatio=0.43),
+     {Bus.pt: 'honda_civic_hatchback_ex_2017_can_generated'},
+-    flags=HondaFlags.BOSCH_ALT_RADAR,
++    flags=HondaFlags.BOSCH_ALT_RADAR | HondaFlags.BOSCH_PT_STEER_BYPASS,
+   )
+   # mid-model refresh
+   ACURA_TLX_2G_MMR = HondaBoschCANFDPlatformConfig(
+diff --git a/opendbc/safety/modes/honda.h b/opendbc/safety/modes/honda.h
+index a517ba2b8..277a61e38 100644
+--- a/opendbc/safety/modes/honda.h
++++ b/opendbc/safety/modes/honda.h
+@@ -448,6 +448,20 @@ static safety_config honda_bosch_init(uint16_t param) {
+     {0x33DB, 0, 8, .check_relay = true},
+   };
+ 
++  // Bosch stock ACC where the radar blanks low-speed steering: STEERING_CONTROL is additionally sent
++  // directly on the powertrain bus, racing the radar's own copy. The stock radar keeps transmitting
++  // 0xE4 on that bus the whole time, so its presence there is expected rather than a relay malfunction.
++  static CanMsg HONDA_BOSCH_PT_STEER_BYPASS_TX_MSGS[] = {
++    {0xE4, 0, 5, .check_relay = true},
++    {0xE4, 1, 5, .check_relay = false},
++    {0xE5, 0, 8, .check_relay = true},
++    {0x296, 1, 4, .check_relay = false},
++    {0x33D, 0, 5, .check_relay = true},
++    {0x33D, 0, 8, .check_relay = true},
++    {0x33DA, 0, 5, .check_relay = true},
++    {0x33DB, 0, 8, .check_relay = true},
++  };
++
+   // Bosch w/ gas and brakes
+   static CanMsg HONDA_BOSCH_LONG_TX_MSGS[] = {
+     {0xE4, 1, 5, .check_relay = true},
+@@ -516,6 +530,7 @@ static safety_config honda_bosch_init(uint16_t param) {
+   const uint16_t HONDA_PARAM_RADARLESS = 8;
+   const uint16_t HONDA_PARAM_BOSCH_CANFD = 16;
+   const uint16_t HONDA_PARAM_NO_ENGINE_DATA_MSG = 128;
++  const uint16_t HONDA_PARAM_PT_STEER_BYPASS = 256;
+ 
+   // Bosch radarless has the powertrain bus on bus 0
+   static RxCheck honda_bosch_pt0_rx_checks[] = {
+@@ -555,6 +570,7 @@ static safety_config honda_bosch_init(uint16_t param) {
+   honda_abs_prev_counter_checksum = 0xFFU;
+   // Checking for alternate brake override from safety parameter
+   honda_alt_brake_msg = GET_FLAG(param, HONDA_PARAM_ALT_BRAKE);
++  const bool honda_bosch_pt_steer_bypass = GET_FLAG(param, HONDA_PARAM_PT_STEER_BYPASS);
+ 
+   // radar disabled so allow gas/brakes
+ #ifdef ALLOW_DEBUG
+@@ -594,6 +610,8 @@ static safety_config honda_bosch_init(uint16_t param) {
+   } else {
+     if (honda_bosch_long) {
+       SET_TX_MSGS(HONDA_BOSCH_LONG_TX_MSGS, ret);
++    } else if (honda_bosch_pt_steer_bypass) {
++      SET_TX_MSGS(HONDA_BOSCH_PT_STEER_BYPASS_TX_MSGS, ret);
+     } else {
+       SET_TX_MSGS(HONDA_BOSCH_TX_MSGS, ret);
+     }
+diff --git a/opendbc/safety/tests/test_honda.py b/opendbc/safety/tests/test_honda.py
+index fb5b78db5..9b6ff33fa 100755
+--- a/opendbc/safety/tests/test_honda.py
++++ b/opendbc/safety/tests/test_honda.py
+@@ -549,12 +549,47 @@ class TestHondaBoschSafety(HondaPcmEnableBase, TestHondaBoschSafetyBase):
+     self.safety.set_safety_hooks(CarParams.SafetyModel.hondaBosch, 0)
+     self.safety.init_tests()
+ 
++  def test_steering_control_blocked_on_pt_bus_without_bypass(self):
++    # the direct-to-EPS copy on the powertrain bus is only allowlisted with HondaSafetyFlags.BOSCH_PT_STEER_BYPASS
++    self.safety.set_controls_allowed(True)
++    self.assertTrue(self._tx(self.packer.make_can_msg_safety("STEERING_CONTROL", 0, {"STEER_TORQUE": 0})))
++    self.assertFalse(self._tx(self.packer.make_can_msg_safety("STEERING_CONTROL", 1, {"STEER_TORQUE": 0})))
++
+ 
+ class TestHondaBoschAltBrakeSafety(HondaPcmEnableBase, TestHondaBoschAltBrakeSafetyBase):
+   """
+     Covers the Honda Bosch safety mode with stock longitudinal and an alternate brake message
+   """
++class TestHondaBoschPtSteerBypassSafety(HondaPcmEnableBase, TestHondaBoschSafetyBase):
++  """
++    Covers the Honda Bosch safety mode with stock longitudinal where STEERING_CONTROL is additionally sent
++    directly on the powertrain bus, racing the radar's own copy (RDX 3G MMR, MDX 4G, Odyssey 5G MMR, TLX 2G)
++  """
++  SAFETY_PARAM = HondaSafetyFlags.BOSCH_PT_STEER_BYPASS
++
++  TX_MSGS = [[0xE4, 0], [0xE4, 1], [0xE5, 0], [0x296, 1], [0x33D, 0], [0x33DA, 0], [0x33DB, 0]]
+ 
++  def test_steer_safety_check_pt_bus(self):
++    # the direct-to-EPS copy is held to the same torque gate as the one towards the radar
++    for controls_allowed in (False, True):
++      self.safety.set_controls_allowed(controls_allowed)
++      for bus in (0, 1):
++        values = {"STEER_TORQUE": 0x1000}
++        self.assertEqual(controls_allowed, self._tx(self.packer.make_can_msg_safety("STEERING_CONTROL", bus, values)), bus)
++        values = {"STEER_TORQUE": 0}
++        self.assertTrue(self._tx(self.packer.make_can_msg_safety("STEERING_CONTROL", bus, values)), bus)
++
++  def test_radar_steering_control_on_pt_bus_is_not_a_relay_malfunction(self):
++    # the stock radar keeps transmitting 0xE4 on the powertrain bus the whole time, so unlike the camera-side copy
++    # (0xE4 on bus 0) seeing it there must neither flag a relay malfunction nor stop our transmissions
++    self.assertFalse(self.safety.get_relay_malfunction())
++    for _ in range(10):
++      self._rx(self.packer.make_can_msg_safety("STEERING_CONTROL", 1, {"STEER_TORQUE": 0}))
++    self.assertFalse(self.safety.get_relay_malfunction())
++    self.safety.set_controls_allowed(True)
++    self.assertTrue(self._tx(self.packer.make_can_msg_safety("STEERING_CONTROL", 1, {"STEER_TORQUE": 0x100})))
++    self._rx(self.packer.make_can_msg_safety("STEERING_CONTROL", 0, {"STEER_TORQUE": 0}))
++    self.assertTrue(self.safety.get_relay_malfunction())
+ 
+ class TestHondaBoschLongSafety(HondaButtonEnableBase, TestHondaBoschSafetyBase):
+   """
+-- 
+2.43.0
+
