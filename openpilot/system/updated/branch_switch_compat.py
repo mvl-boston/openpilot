@@ -16,7 +16,8 @@ legacy tree start its own updater instead of dying on the boot logo:
 - comma/agnos.json symlink for updaters that look at the newer path
 
 Independent of AGNOS, reset_foreign_lfs_filter() drops the repo-local LFS
-filter of upstream's lfs.py client before checking out a branch without it.
+filter of upstream's lfs.py client before checking out a branch without it,
+and fetch_target_branch() fetches a branch without its submodule history.
 """
 import os
 import shutil
@@ -177,6 +178,16 @@ def _patch_legacy_launch(basedir: str) -> None:
 
 def _git(cmd: list[str], cwd: str) -> str:
   return subprocess.check_output(["git", *cmd], cwd=cwd, stderr=subprocess.STDOUT, encoding="utf8").strip()
+
+
+def fetch_target_branch(cwd: str, branch: str) -> str:
+  """A plain fetch also fetches every submodule commit pinned anywhere in the
+  newly fetched history and fails if one of them is gone from its remote
+  (unpublished, force-pushed or deleted branch), even when the branch tip only
+  pins published commits. Only the tip's pins are needed, and
+  `git submodule update` fetches those after the checkout."""
+  return subprocess.check_output(["git", "fetch", "--no-recurse-submodules", "origin", branch],
+                                 cwd=cwd, stderr=subprocess.STDOUT, encoding="utf8")
 
 
 def reset_foreign_lfs_filter(cwd: str, target: str = "FETCH_HEAD") -> bool:
