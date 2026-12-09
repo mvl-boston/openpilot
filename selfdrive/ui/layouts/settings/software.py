@@ -22,6 +22,7 @@ STATE_TO_DISPLAY_TEXT = {
   "checking...": tr("checking..."),
   "downloading...": tr("downloading..."),
   "finalizing update...": tr("finalizing update..."),
+  "waiting for time sync...": tr("waiting for time sync..."),
 }
 
 
