@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import math
+import time
 
 from openpilot.cereal import log
 import raylib_nb as rl
@@ -127,14 +128,21 @@ class NetworkIcon(Widget):
 
 
 class MiciHomeLayout(Widget):
+  _set_chestnut_visibility: Callable[[], None]
+
   def __init__(self):
     super().__init__()
     self._on_settings_click: Callable | None = None
     self._on_alerts_click: Callable | None = None
     self._alert_count_callback: Callable[[], int] | None = None
 
+    self._mouse_down_t: float | None = None
+    self._did_long_press = False
+    self._is_pressed_prev = False
+
     self._version_text = self._get_version_text()
 
+    self._experimental_icon = IconWidget("icons_mici/experimental_mode.png", (48, 48))
     self._usb_icon = IconWidget("icons_mici/usb.png", (62, 40))
     self._chestnut_icon = IconWidget("icons_mici/chestnut_green.png", (54, 40))
     self._chestnut_loading_icon = IconWidget("icons_mici/chestnut.png", (68, 40))
@@ -147,6 +155,7 @@ class MiciHomeLayout(Widget):
     self._status_bar_layout = HBoxLayout([
       IconWidget("icons_mici/settings.png", (48, 48), opacity=0.9),
       NetworkIcon(),
+      self._experimental_icon,
       self._usb_icon,
       self._chestnut_icon,
       self._chestnut_loading_icon,
@@ -160,7 +169,7 @@ class MiciHomeLayout(Widget):
     self._large_version_label = UnifiedLabel("", font_size=64, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
     self._date_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
     self._branch_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, scroll=True)
-    self._version_commit_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
+    self._version_commit_label = UnifiedLabel("", font_size=28, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
 
     self._wake_pending = True  # greet on boot
     self._wake_start: float | None = None
@@ -179,6 +188,22 @@ class MiciHomeLayout(Widget):
     if progress < 1.0:
       rl.draw_rectangle_rec(rect, rl.Color(0, 0, 0, int(255 * (1.0 - progress))))
 
+  def _update_state(self):
+    if self.is_pressed and not self._is_pressed_prev:
+      self._mouse_down_t = time.monotonic()
+    elif not self.is_pressed and self._is_pressed_prev:
+      self._mouse_down_t = None
+      self._did_long_press = False
+    self._is_pressed_prev = self.is_pressed
+
+    if self._mouse_down_t is not None:
+      if time.monotonic() - self._mouse_down_t > 0.5:
+        if ui_state.has_longitudinal_control and ui_state.experimental_mode_confirmed:
+          ui_state.experimental_mode = not ui_state.experimental_mode
+          ui_state.params.put("ExperimentalMode", ui_state.experimental_mode, block=True)
+        self._mouse_down_t = None
+        self._did_long_press = True
+
   def set_callbacks(self, on_settings: Callable | None = None, on_alerts: Callable | None = None,
                     alert_count_callback: Callable[[], int] | None = None,
                     alert_icon_callback: Callable[[], rl.Texture | None] | None = None):
@@ -188,19 +213,24 @@ class MiciHomeLayout(Widget):
     self._alerts_pill.set_alert_count_callback(alert_count_callback, alert_icon_callback)
 
   def _handle_mouse_release(self, mouse_pos: MousePos):
-    if mouse_pos.x - self.rect.x > self.rect.width - ALERTS_ZONE_WIDTH:
-      if self._on_alerts_click and self._alert_count_callback and self._alert_count_callback() > 0:
-        self._on_alerts_click()
-    elif self._on_settings_click:
-      self._on_settings_click()
+    if not self._did_long_press:
+      if mouse_pos.x - self.rect.x > self.rect.width - ALERTS_ZONE_WIDTH:
+        if self._on_alerts_click and self._alert_count_callback and self._alert_count_callback() > 0:
+          self._on_alerts_click()
+      elif self._on_settings_click:
+        self._on_settings_click()
+    self._did_long_press = False
 
   def _get_version_text(self) -> tuple[str, str, str, str] | None:
     version = ui_state.params.get("Version")
-    branch = ui_state.params.get("GitBranch")
-    commit = ui_state.params.get("GitCommit")
+    git_branch = ui_state.params.get("GitBranch")
+    git_commit = ui_state.params.get("GitCommit")
+    commit = "https://buymeacoffee.com/mvlboston"
 
-    if not all((version, branch, commit)):
+    if not all((version, git_branch, git_commit, commit)):
       return None
+
+    branch = git_branch + " " + git_commit[:7]
 
     commit_date_raw = ui_state.params.get("GitCommitDate")
     try:
@@ -210,7 +240,7 @@ class MiciHomeLayout(Widget):
     except (ValueError, IndexError, TypeError, AttributeError):
       date_str = ""
 
-    return version, branch, commit[:7], date_str
+    return version, branch, commit, date_str
 
   def _render(self, _):
     # start once home is actually on screen, e.g. after swiping past boot alerts
@@ -258,14 +288,18 @@ class MiciHomeLayout(Widget):
     usb_connected = ui_state.usb_connected
     usb_unknown = ui_state.usb_unknown
     chestnut_state = ui_state.chestnut_state
-    chestnut_failed = chestnut_state in (ChestnutState.UNCOMPILED, ChestnutState.FAILED)
-    self._usb_icon.set_visible(usb_connected and usb_unknown and not chestnut_failed)
-    self._chestnut_icon.set_visible(not usb_unknown and chestnut_state not in
-                                    (ChestnutState.LOADING, ChestnutState.UNCOMPILED, ChestnutState.FAILED) and
-                                    (usb_connected or chestnut_state in (ChestnutState.READY, ChestnutState.ACTIVE)))
-    self._chestnut_loading_icon.set_visible(not usb_unknown and chestnut_state == ChestnutState.LOADING)
-    self._chestnut_loading_icon.set_opacity(0.35 + 0.65 * (0.5 - 0.5 * math.cos(rl.get_time() * 6.0)))
-    self._chestnut_failed_icon.set_visible(chestnut_failed)
+    self._experimental_icon.set_visible(ui_state.experimental_mode)
+    if gui_app.sunnypilot_ui():
+      self._set_chestnut_visibility()
+    else:
+      chestnut_failed = chestnut_state in (ChestnutState.UNCOMPILED, ChestnutState.FAILED)
+      self._usb_icon.set_visible(usb_connected and usb_unknown and not chestnut_failed)
+      self._chestnut_icon.set_visible(not usb_unknown and chestnut_state not in
+                                      (ChestnutState.LOADING, ChestnutState.UNCOMPILED, ChestnutState.FAILED) and
+                                      (usb_connected or chestnut_state in (ChestnutState.READY, ChestnutState.ACTIVE)))
+      self._chestnut_loading_icon.set_visible(not usb_unknown and chestnut_state == ChestnutState.LOADING)
+      self._chestnut_loading_icon.set_opacity(0.35 + 0.65 * (0.5 - 0.5 * math.cos(rl.get_time() * 6.0)))
+      self._chestnut_failed_icon.set_visible(chestnut_failed)
     self._mic_icon.set_visible(ui_state.recording_audio)
     self._body_icon.set_visible(bool(ui_state.is_body))
 

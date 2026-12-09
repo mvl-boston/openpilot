@@ -7,7 +7,6 @@ import subprocess
 import shutil
 import signal
 import fcntl
-import time
 import threading
 from collections import defaultdict
 from pathlib import Path
@@ -19,6 +18,8 @@ from openpilot.common.markdown import parse_markdown
 from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 from openpilot.common.hardware import AGNOS, HARDWARE
+from openpilot.common.version import SP_BRANCH_MIGRATIONS
+from openpilot.system.updated.branch_switch_compat import apply_branch_switch_compat, reset_foreign_lfs_filter
 
 LOCK_FILE = os.getenv("UPDATER_LOCK_FILE", "/tmp/safe_staging_overlay.lock")
 STAGING_ROOT = os.getenv("UPDATER_STAGING_ROOT", "/data/safe_staging")
@@ -29,6 +30,27 @@ OVERLAY_MERGED = os.path.join(STAGING_ROOT, "merged")
 FINALIZED = os.path.join(STAGING_ROOT, "finalized")
 
 OVERLAY_INIT = Path(os.path.join(BASEDIR, ".overlay_init"))
+
+# Where agnos.json may live in the target checkout, depending on how old the
+# target branch is. Ordered from the current layout to the oldest one. The
+# current branch keeps symlinks at the legacy paths so that updaters running
+# pre-restructure code can also find the manifest when switching to it.
+AGNOS_MANIFEST_PATHS = [
+  "openpilot/system/hardware/comma/agnos.json",   # current layout
+  "openpilot/common/hardware/comma/agnos.json",   # direct common path
+  "openpilot/system/hardware/tici/agnos.json",    # upstream tici symlink layout
+  "system/hardware/tici/agnos.json",              # pre "mv root dirs into nested openpilot"
+  "selfdrive/hardware/tici/agnos.json",           # pre "rename selfdrive/hardware to system/hardware"
+  "openpilot/common/hardware/tici/agnos.json",    # pre tici -> comma rename
+]
+
+
+def get_agnos_manifest_path(basedir: str) -> str:
+  for rel_path in AGNOS_MANIFEST_PATHS:
+    manifest_path = os.path.join(basedir, rel_path)
+    if os.path.isfile(manifest_path):
+      return manifest_path
+  raise FileNotFoundError(f"no agnos.json found in {basedir}, tried: {AGNOS_MANIFEST_PATHS}")
 
 # do not allow to engage after this many hours onroad and this many routes
 HOURS_NO_CONNECTIVITY_MAX = 27
@@ -82,7 +104,7 @@ def set_consistent_flag(consistent: bool) -> None:
 
 def parse_release_notes(basedir: str) -> bytes:
   try:
-    with open(os.path.join(basedir, "RELEASES.md"), "rb") as f:
+    with open(os.path.join(basedir, "CHANGELOG.md"), "rb") as f:
       r = f.read().split(b'\n\n', 1)[0]  # Slice latest release notes
     try:
       return bytes(parse_markdown(r.decode("utf-8")), encoding="utf-8")
@@ -189,15 +211,7 @@ def finalize_update() -> None:
   run(["git", "reset", "--hard"], FINALIZED)
   run(["git", "submodule", "foreach", "--recursive", "git", "reset", "--hard"], FINALIZED)
 
-  cloudlog.info("Starting git cleanup in finalized update")
-  t = time.monotonic()
-  try:
-    run(["git", "gc"], FINALIZED)
-    lfs = os.path.join(FINALIZED, "tools/lfs.sh")
-    run([lfs, "prune"] if os.path.isfile(lfs) else ["git", "lfs", "prune"], FINALIZED)
-    cloudlog.event("Done git cleanup", duration=time.monotonic() - t)
-  except subprocess.CalledProcessError:
-    cloudlog.exception(f"Failed git cleanup, took {time.monotonic() - t:.3f} s")
+  apply_branch_switch_compat(FINALIZED)
 
   set_consistent_flag(True)
   cloudlog.info("done finalizing overlay")
@@ -219,9 +233,7 @@ def handle_agnos_update() -> None:
 
   cloudlog.info(f"Beginning background installation for AGNOS {updated_version}")
 
-  manifest_path = os.path.join(OVERLAY_MERGED, "openpilot/system/hardware/comma/agnos.json")
-  if not os.path.isfile(manifest_path):  # releases before the openpilot/ move
-    manifest_path = os.path.join(OVERLAY_MERGED, "system/hardware/tici/agnos.json")
+  manifest_path = get_agnos_manifest_path(OVERLAY_MERGED)
   target_slot_number = get_target_slot_number()
   flash_agnos_update(manifest_path, target_slot_number, cloudlog)
 
@@ -241,12 +253,7 @@ class Updater:
     b: str | None = self.params.get("UpdaterTargetBranch")
     if b is None:
       b = self.get_branch(BASEDIR)
-    b = {
-      ("tizi", "release3"): "release-tizi",
-      ("tizi", "release3-staging"): "release-tizi-staging",
-      ("mici", "release3"): "release-mici",
-      ("mici", "release3-staging"): "release-mici-staging",
-    }.get((HARDWARE.get_device_type(), b), b)
+    b = SP_BRANCH_MIGRATIONS.get((HARDWARE.get_device_type(), b), b)
     return b
 
   @property
@@ -308,7 +315,7 @@ class Updater:
       try:
         branch = self.get_branch(basedir)
         commit = self.get_commit_hash(basedir)[:7]
-        with open(os.path.join(basedir, "openpilot", "common", "version.h")) as f:
+        with open(os.path.join(basedir, "openpilot", "sunnypilot", "common", "version.h")) as f:
           version = f.read().split('"')[1]
 
         commit_unix_ts = run(["git", "show", "-s", "--format=%ct", "HEAD"], basedir).rstrip()
@@ -384,6 +391,8 @@ class Updater:
     branch = self.target_branch
     git_fetch_output = run(["git", "fetch", "origin", branch], OVERLAY_MERGED)
     cloudlog.info("git fetch success: %s", git_fetch_output)
+
+    reset_foreign_lfs_filter(OVERLAY_MERGED)
 
     cloudlog.info("git reset in progress")
     # Check out without running the installed LFS client, the new checkout installs its own below

@@ -1,19 +1,24 @@
-[submodule "panda"]
-  path = panda
-  url = ../../commaai/panda.git
-[submodule "opendbc"]
-  path = opendbc_repo
-  url = ../../commaai/opendbc.git
 [submodule "msgq"]
   path = msgq_repo
-  url = ../../commaai/msgq.git
+  url = https://github.com/sunnypilot/msgq.git
 [submodule "rednose_repo"]
   path = rednose_repo
-  url = ../../commaai/rednose.git
+  url = https://github.com/commaai/rednose.git
 [submodule "teleoprtc_repo"]
   path = teleoprtc_repo
-  url = ../../commaai/teleoprtc
+  url = https://github.com/commaai/teleoprtc
 [submodule "tinygrad"]
   path = tinygrad_repo
-  url = https://github.com/tinygrad/tinygrad.git
-  branch = master
+  url = https://github.com/sunnypilot/tinygrad.git
+[submodule "sunnypilot/neural_network_data"]
+	path = openpilot/sunnypilot/neural_network_data
+  url = https://github.com/sunnypilot/neural-network-data.git
+
+[submodule "opendbc"]
+	path = opendbc_repo
+	url = https://github.com/mvl-boston/opendbc
+	branch = slowsteer1
+[submodule "panda"]
+	path = panda
+	url = https://github.com/mvl-boston/panda
+	branch = slowsteer3

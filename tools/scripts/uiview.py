@@ -4,15 +4,24 @@ import time
 from openpilot.cereal import log, messaging
 from opendbc.car.structs import car
 from openpilot.common.params import Params
-from openpilot.system.manager.process_config import managed_processes
+from openpilot.system.manager.process_config import managed_processes, is_tinygrad_model, is_stock_model
 from openpilot.common.hardware import HARDWARE
 
 if __name__ == "__main__":
   CP = car.CarParams(notCar=True, wheelbase=1, steerRatio=10, openpilotLongitudinalControl=True)
-  Params().put("CarParams", CP.to_bytes(), block=True)
-  Params().put("CarParamsPersistent", CP.to_bytes(), block=True)
+  params = Params()
+  params.put("CarParams", CP.to_bytes(), block=True)
+  params.put("CarParamsPersistent", CP.to_bytes(), block=True)
 
-  procs = ['camerad', 'ui', 'modeld', 'calibrationd', 'plannerd', 'dmonitoringmodeld', 'dmonitoringd']
+  if use_tinygrad_modeld := is_tinygrad_model(False, params, CP):
+    print("Using TinyGrad modeld")
+  if use_stock_modeld := is_stock_model(False, params, CP):
+    print("Using stock modeld")
+
+  HARDWARE.set_power_save(False)
+
+  procs = ['camerad', 'ui', 'calibrationd', 'plannerd', 'dmonitoringmodeld', 'dmonitoringd']
+  procs += ["modeld_tinygrad" if use_tinygrad_modeld else "modeld"]
   for p in procs:
     managed_processes[p].start()
 

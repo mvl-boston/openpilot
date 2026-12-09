@@ -1,6 +1,10 @@
-CI / testing:
+ci:
   - changed-files:
     - any-glob-to-all-files: "{.github/**,**/test_*,**/test/**}"
+
+chore:
+  - changed-files:
+      - any-glob-to-all-files: "{.github/**}"
 
 car:
   - changed-files:
@@ -24,4 +28,4 @@ multilanguage:
 
 autonomy:
   - changed-files:
-    - any-glob-to-all-files: "{openpilot/selfdrive/modeld/models/**,openpilot/selfdrive/test/process_replay/model_replay_ref_commit}"
+    - any-glob-to-all-files: "{openpilot/selfdrive/modeld/models/**,openpilot/selfdrive/test/process_replay/model_replay_ref_commit,openpilot/sunnypilot/modeld*/models/**}"

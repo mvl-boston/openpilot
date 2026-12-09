@@ -3,7 +3,7 @@ import numpy as np
 from opendbc.car.honda.interface import CarInterface
 from opendbc.car.honda.values import CAR
 from opendbc.car.structs import car
-from openpilot.cereal import log
+from openpilot.cereal import custom, log
 from openpilot.common.constants import CV
 from openpilot.common.realtime import DT_MDL
 from openpilot.selfdrive.controls.lib.longcontrol import LongCtrlState
@@ -101,6 +101,10 @@ class Maneuver:
       'controlsState': log.ControlsState(longControlState=LongCtrlState.pid if self.enabled else LongCtrlState.off, forceDecel=self.force_decel),
       'selfdriveState': log.SelfdriveState(personality=self.personality),
       'vehicleParameters': log.VehicleParameters(),
+      'carControl': car.CarControl(),
+      'carStateSP': custom.CarStateSP(),
+      'liveMapDataSP': custom.LiveMapDataSP(),
+      'gpsLocation': log.GpsLocationData(),
     }
 
   def _step(self, i):
@@ -117,7 +121,8 @@ class Maneuver:
 
   def evaluate(self):
     CP = CarInterface.get_non_essential_params(CAR.HONDA_CIVIC)
-    self.planner = LongitudinalPlanner(CP, init_v=self.v_ego[0])
+    CP_SP = CarInterface.get_non_essential_params_sp(CP, CAR.HONDA_CIVIC)
+    self.planner = LongitudinalPlanner(CP, CP_SP, init_v=self.v_ego[0])
     self.track = Track(0, float(self.v_lead[0]), KalmanParams(DT_MDL))
     for i in range(len(self.t) - 1):
       self._step(i)

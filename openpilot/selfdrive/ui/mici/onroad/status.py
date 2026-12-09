@@ -39,5 +39,7 @@ class StatusFade:
     return float(self._update()[STATUSES.index(status)])
 
   def color(self, colors: dict[UIStatus, rl.Color]) -> rl.Color:
+    # sunnypilot: MADS statuses a caller leaves out take the engaged (lateral only) or disengaged (longitudinal only) color
+    colors = {UIStatus.LAT_ONLY: colors[UIStatus.ENGAGED], UIStatus.LONG_ONLY: colors[UIStatus.DISENGAGED], **colors}
     rgba = sum(w * np.array([c.r, c.g, c.b, c.a], dtype=float) for w, c in zip(self._update(), (colors[s] for s in STATUSES), strict=True))
     return rl.Color(*np.round(rgba).astype(int).tolist())

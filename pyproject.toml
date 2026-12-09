@@ -41,6 +41,9 @@ dependencies = [
   # joystickd
   "inputs",
 
+  # sunnypilot
+  "pyzmq",  # sunnypilot/system/statsd, sunnypilot/sunnylink/statsd
+
   # these should be removed
   "setproctitle",
   "jeepney",
@@ -51,11 +54,19 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+docs = [
+  "zensical",
+]
+
+dev = [
+  "huggingface_hub",
+]
+
 testing = [
-  "coverage",   # line coverage
-  "ty",         # type checking
-  "ruff",       # linting
-  "codespell",  # spellcheck
+  "coverage",
+  "ty",
+  "ruff",
+  "codespell",
 ]
 
 tools = [
@@ -109,7 +120,7 @@ quiet-level = 3
 # if you've got a short variable name that's getting flagged, add it here
 ignore-words-list = "bu,ro,te,ue,alo,hda,ois,nam,nams,ned,som,parm,setts,inout,warmup,bumb,nd,sie,preints,whit,indexIn,ws,uint,grey,deque,stdio,amin,BA,LITE,atEnd,UIs,errorString,arange,FocusIn,od,tim,relA,hist,copyable,jupyter,thead,TGE,abl,lite,ser"
 builtin = "clear,rare,informal,code,names,en-GB_to_en-US"
-skip = "*.po, uv.lock, *.onnx, *.pem, */c_generated_code/*, docs/assets/*, openpilot/tools/plotjuggler/layouts/*, openpilot/selfdrive/assets/offroad/mici_fcc.html"
+skip = "*.po, uv.lock, *.onnx, *.pem, */c_generated_code/*, docs/assets/*, openpilot/tools/plotjuggler/layouts/*, openpilot/selfdrive/assets/offroad/mici_fcc.html, ./openpilot/third_party/*, ./openpilot/cereal/gen/*"
 
 # https://docs.astral.sh/ruff/configuration/#using-pyprojecttoml
 [tool.ruff]
@@ -137,6 +148,12 @@ lint.ignore = [
   "PLW0108", "PLW0603", "PLW1510", "PLW1641", "PLW2901",
 ]
 line-length = 160
+exclude = [
+  "openpilot/cereal",
+  "openpilot/third_party",
+  "*.ipynb",
+  "generated",
+]
 lint.flake8-implicit-str-concat.allow-multiline = false
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
@@ -153,6 +170,11 @@ lint.flake8-implicit-str-concat.allow-multiline = false
 [tool.ruff.format]
 quote-style = "preserve"
 
+[tool.ty.src]
+exclude = [
+  "openpilot/third_party/",
+]
+
 [tool.ty.analysis]
 # pycapnp is a Cython extension without stubs
 replace-imports-with-any = ["capnp", "capnp.**"]
@@ -160,7 +182,7 @@ replace-imports-with-any = ["capnp", "capnp.**"]
 allowed-unresolved-imports = ["metadrive.**", "panda3d.**", "av", "cv2", "evdev", "ultimate_provisioning"]
 
 [tool.ty.environment]
-extra-paths = ["opendbc_repo", "rednose_repo", "teleoprtc_repo", "tinygrad_repo"]
+extra-paths = ["opendbc_repo", "tinygrad_repo", "rednose_repo", "teleoprtc_repo"]
 
 [tool.uv]
 python-preference = "only-managed"

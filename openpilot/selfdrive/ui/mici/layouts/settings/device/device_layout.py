@@ -186,7 +186,7 @@ class DeviceLayoutMici(NavScroller):
     record_mic = BigParamControl("record & upload mic audio", "RecordAudio", description_icon=gui_app.texture("icons_mici/microphone.png", 64, 64),
                                  toggle_callback=restart_needed_callback,
                                  description="Record microphone audio while driving.\n" +
-                                             "Audio is included in dashcam videos in comma connect.")
+                                             "Audio is included in dashcam videos in sunnylink.")
     record_mic.set_enabled(lambda: not ui_state.engaged)
     self._param_toggles = (("RecordFront", record_front), ("RecordAudio", record_mic))
 

@@ -25,7 +25,7 @@ cd "$TARGET_DIR"
 git checkout --orphan tmp
 
 # remove everything except .git
-echo "[-] erasing old openpilot T=$SECONDS"
+echo "[-] erasing old sunnypilot T=$SECONDS"
 git submodule deinit -f --all
 git rm -rf --cached .
 find . -maxdepth 1 -not -path './.git' -not -name '.' -not -name '..' -exec rm -rf '{}' \;
@@ -45,7 +45,8 @@ source "$SOURCE_DIR/tools/release/setup_lfs.sh"
 GIT_HASH=$(git --git-dir="$SOURCE_DIR/.git" rev-parse HEAD)
 GIT_COMMIT_DATE=$(git --git-dir="$SOURCE_DIR/.git" show --no-patch --format='%ct %ci' HEAD)
 DATETIME=$(date '+%Y-%m-%dT%H:%M:%S')
-VERSION=$(cat "$SOURCE_DIR/openpilot/common/version.h" | awk -F\" '{print $2}')
+VERSION=$(cat "$SOURCE_DIR/openpilot/sunnypilot/common/version.h" | awk -F\" '{print $2}')
+
 
 echo -n "$GIT_HASH" > git_src_commit
 echo -n "$GIT_COMMIT_DATE" > git_src_commit_date
@@ -54,7 +55,7 @@ echo "[-] committing version $VERSION T=$SECONDS"
 # writing larger objects is faster than compressing them on-device
 git -c core.compression=0 add -f .
 git status
-git -c core.compression=0 commit -a -m "openpilot v$VERSION release
+git -c core.compression=0 commit -a -m "sunnypilot v$VERSION release
 
 date: $DATETIME
 master commit: $GIT_HASH

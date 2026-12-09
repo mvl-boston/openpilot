@@ -24,9 +24,9 @@ def main() -> int:
   """
   failed = False
   for name, value, limit in (
-    ("Direct dependencies (all extras)", direct, 37),
-    ("Total dependencies", len(packages), 65),
-    ("Venv size (MiB)", size / 1024**2, 550),
+    ("Direct dependencies (all extras)", direct, 39),
+    ("Total dependencies", len(packages), 85),
+    ("Venv size (MiB)", size / 1024**2, 570),
   ):
     print(f"{name}: {value:g} (limit: {limit})")
     failed |= value > limit

@@ -1,6 +1,8 @@
 from math import radians
 from unittest.mock import patch
 
+from openpilot.common.parameterized import parameterized
+
 from openpilot.common.test import OpenpilotTestCase
 from openpilot.cereal import log
 from openpilot.common.realtime import DT_DMON
@@ -371,3 +373,52 @@ class TestMonitoring(OpenpilotTestCase):
     with patch.object(AlwaysOnSleepFilter, 'update'):
       normal_levels, _ = self._run_seq([sleep] * 380 + [msg_ATTENTIVE] * 40, always_false, [True] * 419 + [False], always_false)
     assert levels == normal_levels
+
+
+def _build_sm(selfdrive_enabled, lat_active, steering_pressed, gas_pressed):
+  cs = car.CarState.new_message()
+  cs.vEgo = 30.0
+  cs.gearShifter = car.CarState.GearShifter.drive
+  cs.steeringPressed = steering_pressed
+  cs.gasPressed = gas_pressed
+  ss = log.SelfdriveState.new_message()
+  ss.enabled = selfdrive_enabled
+  cc = car.CarControl.new_message()
+  cc.latActive = lat_active
+  mv2 = log.ModelDataV2.new_message()
+  mv2.meta.disengagePredictions.brakeDisengageProbs = [0.0]
+  lc = log.ExtrinsicsCalibration.new_message()
+  lc.rpyCalib = [0.0, 0.0, 0.0]
+  return {
+    'carState': cs, 'selfdriveState': ss, 'carControl': cc,
+    'modelV2': mv2, 'extrinsicsCalibration': lc, 'driverStateV2': make_msg(False),
+  }
+
+
+class TestRunStepEngagement(OpenpilotTestCase):
+  @parameterized.expand([
+    (False, False, False, False, False, False),  # disabled
+    (True,  False, False, False, True,  False),  # OP enabled
+    (False, True,  False, False, True,  False),  # MADS lat-only
+    (True,  True,  False, False, True,  False),  # both active
+    (False, True,  False, True,  True,  False),  # MADS lat-only + gas
+    (True,  True,  False, True,  True,  True),   # full op + gas: override
+    (False, True,  True,  False, True,  True),   # MADS lat-only + wheel touch: override
+  ], names=["selfdrive_enabled", "lat_active", "steering", "gas",
+            "expected_op_engaged", "expected_driver_engaged"])
+  def test_run_step_engagement(self, selfdrive_enabled, lat_active, steering, gas,
+                               expected_op_engaged, expected_driver_engaged):
+    sm = _build_sm(selfdrive_enabled, lat_active, steering, gas)
+    dm = DriverMonitoring()
+    captured = {}
+    orig = dm._update_events
+
+    def spy(driver_engaged, op_engaged, lowspeed, wrong_gear):
+      captured['driver_engaged'] = driver_engaged
+      captured['op_engaged'] = op_engaged
+      return orig(driver_engaged, op_engaged, lowspeed, wrong_gear)
+
+    object.__setattr__(dm, '_update_events', spy)
+    dm.run_step(sm, demo=False)
+    assert captured['op_engaged'] == expected_op_engaged
+    assert captured['driver_engaged'] == expected_driver_engaged

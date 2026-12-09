@@ -81,11 +81,19 @@ find . -name '*.pyc' -delete
 find . -name '__pycache__' -delete
 rm -rf .sconsign.dblite tools/release/ alfred.toml
 rm -f openpilot/selfdrive/modeld/models/*.onnx*
+rm -f openpilot/sunnypilot/modeld*/models/*.onnx*
+
+find openpilot/third_party/ -name '*x86*' -exec rm -r {} +
+find openpilot/third_party/ -name '*Darwin*' -exec rm -r {} +
+
+
+# Restore third_party
+git checkout openpilot/third_party/
 
 # Mark as prebuilt release
 touch prebuilt
 
-VERSION=$(cat openpilot/common/version.h | awk -F[\"-]  '{print $2}')
+VERSION=$(cat openpilot/sunnypilot/common/version.h | awk -F[\"-]  '{print $2}')
 # Add built files to git
 # writing larger objects is faster than compressing them on-device
 git -c core.compression=0 add -f .

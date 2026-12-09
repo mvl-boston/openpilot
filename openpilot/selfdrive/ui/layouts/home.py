@@ -211,6 +211,6 @@ class HomeLayout(Widget):
     self._notification_image = notifications[0]["image"] if notifications else None
 
   def _get_version_text(self) -> str:
-    brand = "openpilot"
+    brand = "sunnypilot"
     description = self.params.get("UpdaterCurrentDescription")
     return f"{brand} {description}" if description else brand

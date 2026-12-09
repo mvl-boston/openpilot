@@ -17,7 +17,7 @@ from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.scroller import NavScroller
 
 CARDS = [
-  tr_noop("openpilot learns to drive by watching humans, like you, drive."),
+  tr_noop("sunnypilot learns to drive by watching humans, like you, drive."),
   tr_noop("Firehose Mode maximizes your training data uploads to improve openpilot."),
   tr_noop("More data means bigger models, which means better driving."),
   tr_noop("For maximum effectiveness, bring your device inside weekly."),
