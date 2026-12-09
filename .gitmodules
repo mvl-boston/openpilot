@@ -1,6 +1,3 @@
-[submodule "panda"]
-  path = panda
-  url = ../../commaai/panda.git
 [submodule "msgq"]
   path = msgq_repo
   url = ../../commaai/msgq.git
@@ -18,3 +15,7 @@
 	path = opendbc_repo
 	url = https://github.com/mvl-boston/opendbc
 	branch = 0112-op-honda
+[submodule "panda"]
+	path = panda
+	url = https://github.com/mvl-boston/panda
+	branch = cursor/pt-steer-bypass-comma-base-d5d4
