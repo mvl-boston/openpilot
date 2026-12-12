@@ -13,7 +13,7 @@ from pathlib import Path
 
 from openpilot.common.basedir import BASEDIR
 from openpilot.common.params import Params
-from openpilot.common.time_helpers import system_time_valid
+from openpilot.common.time_helpers import is_tls_clock_skew_error, update_https_time_ready
 from openpilot.common.markdown import parse_markdown
 from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
@@ -36,6 +36,8 @@ ROUTES_NO_CONNECTIVITY_MAX = 84
 # send an offroad prompt after this many hours onroad and this many routes
 HOURS_NO_CONNECTIVITY_PROMPT = 23
 ROUTES_NO_CONNECTIVITY_PROMPT = 80
+
+WAIT_FOR_TIME_SYNC_STATE = "waiting for time sync..."
 
 
 class UserRequest:
@@ -442,6 +444,7 @@ def main() -> None:
 
       # Attempt an update
       exception = None
+      time_sync_retry = False
       try:
         # TODO: reuse overlay from previous updated instance if it looks clean
         init_overlay()
@@ -449,9 +452,15 @@ def main() -> None:
         # ensure we have some params written soon after startup
         updater.set_params(False, update_failed_count, exception)
 
-        if not system_time_valid() or first_run:
+        if first_run:
           first_run = False
           wait_helper.sleep(60)
+          continue
+
+        if not update_https_time_ready():
+          params.put("UpdaterState", WAIT_FOR_TIME_SYNC_STATE, block=True)
+          cloudlog.info("waiting for time sync before checking for updates")
+          wait_helper.sleep(30)
           continue
 
         update_failed_count += 1
@@ -473,21 +482,31 @@ def main() -> None:
           write_time_to_param(params, "UpdaterLastFetchTime")
         update_failed_count = 0
       except subprocess.CalledProcessError as e:
-        cloudlog.event(
-          "update process failed",
-          cmd=e.cmd,
-          output=e.output,
-          returncode=e.returncode
-        )
-        exception = f"command failed: {e.cmd}\n{e.output}"
-        OVERLAY_INIT.unlink(missing_ok=True)
+        output = e.output if isinstance(e.output, str) else (e.output.decode("utf-8", "replace") if e.output else "")
+        if is_tls_clock_skew_error(output):
+          cloudlog.info("update git command failed due to clock skew, waiting for time sync")
+          update_failed_count = max(0, update_failed_count - 1)
+          time_sync_retry = True
+          OVERLAY_INIT.unlink(missing_ok=True)
+        else:
+          cloudlog.event(
+            "update process failed",
+            cmd=e.cmd,
+            output=output,
+            returncode=e.returncode
+          )
+          exception = f"command failed: {e.cmd}\n{output}"
+          OVERLAY_INIT.unlink(missing_ok=True)
       except Exception as e:
         cloudlog.exception("uncaught updated exception, shouldn't happen")
         exception = str(e)
         OVERLAY_INIT.unlink(missing_ok=True)
 
       try:
-        params.put("UpdaterState", "idle", block=True)
+        if time_sync_retry:
+          params.put("UpdaterState", WAIT_FOR_TIME_SYNC_STATE, block=True)
+        else:
+          params.put("UpdaterState", "idle", block=True)
         update_successful = (update_failed_count == 0)
         updater.set_params(update_successful, update_failed_count, exception)
       except Exception:
@@ -495,7 +514,10 @@ def main() -> None:
 
       # infrequent attempts if we successfully updated recently
       wait_helper.user_request = UserRequest.NONE
-      wait_helper.sleep(5*60 if update_failed_count > 0 else 1.5*60*60)
+      if time_sync_retry:
+        wait_helper.sleep(30)
+      else:
+        wait_helper.sleep(5*60 if update_failed_count > 0 else 1.5*60*60)
 
 
 if __name__ == "__main__":
