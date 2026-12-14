@@ -1,3 +1,4 @@
+import html
 import subprocess
 import time
 import datetime
@@ -114,6 +115,16 @@ class SoftwareLayout(Widget):
       display_text = STATE_TO_DISPLAY_TEXT.get(updater_state, updater_state)
       self._download_btn.action_item.set_value(display_text)
     else:
+      exc = (ui_state.params.get("LastUpdateException") or "") if failed_count > 0 else ""
+      if isinstance(exc, bytes):
+        exc = exc.decode("utf-8", "replace")
+      if exc:
+        self._download_btn.set_description(f"<pre>{html.escape(exc)}</pre>")
+        self._download_btn._set_description_visible(True)
+      else:
+        self._download_btn._set_description_visible(False)
+        self._download_btn.set_description("")
+
       if failed_count > 0:
         self._download_btn.action_item.set_value(tr("failed to check for update"))
         self._download_btn.action_item.set_text(tr("CHECK"))
