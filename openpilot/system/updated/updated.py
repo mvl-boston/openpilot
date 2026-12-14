@@ -389,7 +389,7 @@ class Updater:
     run(["git", "config", "--replace-all", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"], OVERLAY_MERGED)
 
     branch = self.target_branch
-    git_fetch_output = run(["git", "fetch", "origin", branch], OVERLAY_MERGED)
+    git_fetch_output = run(["git", "fetch", "--no-recurse-submodules", "origin", branch], OVERLAY_MERGED)
     cloudlog.info("git fetch success: %s", git_fetch_output)
 
     reset_foreign_lfs_filter(OVERLAY_MERGED)
@@ -404,7 +404,7 @@ class Updater:
       ["git", "clean", "-xdff"],
       ["git", "submodule", "sync"],
       ["git", "-c", "remote.origin.fetch=^refs/heads/*", "submodule", "update", "--init", "--depth", "1", "--", "tinygrad_repo"],
-      ["git", "submodule", "update", "--init", "--recursive"],
+      ["git", "submodule", "update", "--init", "--recursive", "--depth", "1", "--force"],
       ["git", "submodule", "foreach", "--recursive", "git", "reset", "--hard"],
     ]
     r = [run(cmd, OVERLAY_MERGED) for cmd in cmds]
