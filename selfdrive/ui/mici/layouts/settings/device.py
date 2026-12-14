@@ -64,6 +64,43 @@ class MiciFccModal(NavRawScrollPanel):
     rl.draw_texture_ex(self._fcc_logo, fcc_pos, 0.0, 1.0, rl.WHITE)
 
 
+def _last_update_exception() -> str:
+  try:
+    if int(ui_state.params.get("UpdateFailedCount") or 0) <= 0:
+      return ""
+  except (TypeError, ValueError):
+    return ""
+  exc = ui_state.params.get("LastUpdateException") or ""
+  if isinstance(exc, bytes):
+    exc = exc.decode("utf-8", "replace")
+  return str(exc).strip()
+
+
+class UpdateErrorPage(NavRawScrollPanel):
+  def __init__(self, text: str):
+    super().__init__()
+    self._title = UnifiedLabel("update error", font_size=48, font_weight=FontWeight.BOLD)
+    self._error = UnifiedLabel(text, font_size=36, elide=False)
+
+  def _render(self, rect: rl.Rectangle):
+    width = int(rect.width - 60)
+    title_height = self._title.get_content_height(width)
+    error_height = self._error.get_content_height(width)
+    offset = round(self._scroll_panel.update(rect, title_height + error_height + 120))
+    y = rect.y + 30 + offset
+
+    # extra rect height so the last wrapped line is never dropped by the label
+    self._title.render(rl.Rectangle(rect.x + 30, y, width, title_height + 48))
+    self._error.render(rl.Rectangle(rect.x + 30, y + title_height + 20, width, error_height + 36))
+
+
+class UpdateErrorBigButton(BigButton):
+  def __init__(self):
+    super().__init__("update\nerror", "tap to view", gui_app.texture("icons_mici/settings/device/info.png", 64, 64))
+    self.set_visible(lambda: bool(_last_update_exception()))
+    self.set_click_callback(lambda: gui_app.push_widget(UpdateErrorPage(_last_update_exception())))
+
+
 def _engaged_confirmation_click(callback: Callable, action_text: str, icon: rl.Texture, exit_on_confirm: bool = True, red: bool = False):
   if not ui_state.engaged:
     def confirm_callback():
@@ -401,6 +438,7 @@ class DeviceLayoutMici(NavScroller):
     self._scroller.add_widgets([
       DeviceInfoLayoutMici(),
       update_btn,
+      UpdateErrorBigButton(),
       switch_branch_btn,
       PairBigButton(),
       review_training_guide_btn,
