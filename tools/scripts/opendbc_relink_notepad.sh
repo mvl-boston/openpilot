@@ -5095,3 +5095,51 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
+
+op=deleteme
+dbc=mdx-pedaltest
+fix_gitmodules_shallow(){
+[ -f .gitmodules ]||return 0
+while IFS= read -r key
+do
+[ -z "$key" ]&&continue
+sect="${key%.path}"
+git config -f .gitmodules "${sect}.shallow" true
+done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.path$' 2>/dev/null)
+}
+rm -rf opendbc_repo
+rm -rf opendbc
+rm -rf .git/modules/opendbc
+rm -rf .git/modules/opendbc_repo
+git reset -q
+git checkout HEAD -- .gitmodules
+fix_gitmodules_shallow
+git fetch --all
+git switch $op
+git pull
+fix_gitmodules_shallow
+git submodule sync --recursive
+git submodule update --init --recursive --force
+fix_gitmodules_shallow
+rm -rf opendbc_repo
+rm -rf opendbc
+rm -rf .git/modules/opendbc
+rm -rf .git/modules/opendbc_repo
+git checkout HEAD -- opendbc 2>/dev/null
+git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null
+git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null
+fix_gitmodules_shallow
+git submodule add --force --name opendbc -b $dbc https://github.com/mvl-boston/opendbc opendbc_repo
+fix_gitmodules_shallow
+git add .gitmodules
+git add opendbc_repo
+fix_gitmodules_shallow
+git commit -m "repointing opendbc_repo"
+fix_gitmodules_shallow
+git submodule sync --recursive
+git submodule update --init --recursive --force
+fix_gitmodules_shallow
+git remote set-url origin git@github.com:mvl-boston/openpilot.git
+fix_gitmodules_shallow
+git push origin HEAD:$op
