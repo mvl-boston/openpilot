@@ -48,6 +48,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=000-mdx-dailydriver
 dbc=mdx-dailydriver
 fix_gitmodules_shallow(){
@@ -94,6 +95,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=stopsign
 dbc=combined_stop_sign
@@ -142,6 +144,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=long-tune-bosch-newtest
 dbc=combined_long_tune_newpid
 fix_gitmodules_shallow(){
@@ -188,6 +191,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=000-mdx-staging
 dbc=combined-honda-spacelab
@@ -236,6 +240,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=long-tune-bosch
 dbc=combined_long_tune_old_finger
 fix_gitmodules_shallow(){
@@ -282,6 +287,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=099-honda-morecars
 dbc=combined-honda
@@ -330,6 +336,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=0101-honda-downtoride
 dbc=combined-honda-new
 fix_gitmodules_shallow(){
@@ -376,6 +383,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=wheeljerk-baseline
 dbc=wheeljerk-baseline
@@ -424,6 +432,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=0910-honda-vfof
 dbc=combined-honda
 fix_gitmodules_shallow(){
@@ -470,6 +479,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=pilot-test
 dbc=canfd-pilot
@@ -518,6 +528,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=lanelines
 dbc=lanelines-test
 fix_gitmodules_shallow(){
@@ -564,6 +575,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=serialtest
 dbc=serialtest
@@ -612,6 +624,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=sp-honda-test
 dbc=sp-honda-test
 fix_gitmodules_shallow(){
@@ -658,6 +671,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=ody-sg
 dbc=odyssey-singapore
@@ -706,6 +720,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=rdx-2022
 dbc=RDX_2022_new
 fix_gitmodules_shallow(){
@@ -752,6 +767,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=mdx-2022
 dbc=mdx-2022
@@ -800,6 +816,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=mdx-2022-notja
 dbc=mdx-2022-notja
 fix_gitmodules_shallow(){
@@ -846,6 +863,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=integra
 dbc=integra
@@ -894,6 +912,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=0101-honda-nevada
 dbc=combined-honda-new
 fix_gitmodules_shallow(){
@@ -940,6 +959,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=spacelab-test
 dbc=combined-honda-spacelab-serialtest
@@ -988,6 +1008,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=sp-clarity-test
 dbc=sp-clarityfix
 fix_gitmodules_shallow(){
@@ -1034,6 +1055,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=16-crv
 dbc=16-crv
@@ -1082,6 +1104,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=accord-2025
 dbc=accord-2025-finger
 fix_gitmodules_shallow(){
@@ -1128,6 +1151,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=sp-mdxtest
 dbc=sp-mdxhybrid-test
@@ -1176,6 +1200,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=sp-mdx-c3test
 dbc=sp-mdx-premmr-c3test
 fix_gitmodules_shallow(){
@@ -1222,6 +1247,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=rlx-test1
 dbc=rlx-step21
@@ -1270,6 +1296,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=rlx-test2
 dbc=rlx-steeronly1
 fix_gitmodules_shallow(){
@@ -1316,6 +1343,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=000-mdx-pedaltest
 dbc=mdx-pedaltest
@@ -1364,6 +1392,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=crv-sa
 dbc=crv-south-africa
 fix_gitmodules_shallow(){
@@ -1410,6 +1439,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=bosch-c-longfix
 dbc=bosch-c-longfix
@@ -1458,6 +1488,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=0101-honda-spacelab
 dbc=combined-honda-spacelab
 fix_gitmodules_shallow(){
@@ -1504,6 +1535,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=0112-op-honda
 dbc=0112-op-honda
@@ -1552,6 +1584,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=sp-honda-202508
 dbc=sp-honda-202508
 fix_gitmodules_shallow(){
@@ -1599,6 +1632,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=sp-honda-202607
 dbc=sp-honda-202607
 tg=sp-honda-202607
@@ -1642,6 +1676,7 @@ fix_gitmodules_shallow
 git push git@github.com:mvl-boston/openpilot.git HEAD:$op
 )
 
+
 op=sp-honda-dev-202608
 dbc=sp-honda-dev-202608
 tg=sp-honda-dev-202608
@@ -1684,6 +1719,7 @@ git submodule update --init --recursive --force
 fix_gitmodules_shallow
 git push git@github.com:mvl-boston/openpilot.git HEAD:$op
 )
+
 
 op=sp-pedal-fix
 dbc=sp-fix-pedal-sng
@@ -1732,6 +1768,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=mtcivichatch
 dbc=mtcivichatch
 fix_gitmodules_shallow(){
@@ -1778,6 +1815,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=peter
 dbc=peter
@@ -1826,6 +1864,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=steermax
 dbc=steermax
 fix_gitmodules_shallow(){
@@ -1872,6 +1911,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=steermax10
 dbc=steermax10
@@ -1920,6 +1960,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=steerline
 dbc=steerline
 fix_gitmodules_shallow(){
@@ -1966,6 +2007,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=steermax-c3
 dbc=steermax-c3
@@ -2014,6 +2056,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=ody-tw
 dbc=ody-tw
 fix_gitmodules_shallow(){
@@ -2060,6 +2103,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=sp-stoptest-202511
 dbc=sp-stoptest-202511
@@ -2108,6 +2152,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=fit-taiwan
 dbc=fit-taiwan
 fix_gitmodules_shallow(){
@@ -2154,6 +2199,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=sp-nidec-test
 dbc=sp-nidec-long
@@ -2202,6 +2248,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=rlx-sp-test
 dbc=rlx-sp-test
 fix_gitmodules_shallow(){
@@ -2248,6 +2295,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=rlx-sp-test2
 dbc=rlx-sp-test2
@@ -2296,6 +2344,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=crvsteer
 dbc=minsteerspeed
 fix_gitmodules_shallow(){
@@ -2342,6 +2391,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=fit-mt
 dbc=fit-mt
@@ -2390,6 +2440,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=22tlx
 dbc=22tlx
 fix_gitmodules_shallow(){
@@ -2436,6 +2487,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=braketest
 dbc=sp-braketest
@@ -2484,6 +2536,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=hondae
 dbc=hondae
 fix_gitmodules_shallow(){
@@ -2530,6 +2583,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=crveu
 dbc=crveu
@@ -2578,6 +2632,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=15accord5
 dbc=accordau_new5
 fix_gitmodules_shallow(){
@@ -2624,6 +2679,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=mdx-2022-brake
 dbc=mdx-2022-brake
@@ -2672,6 +2728,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=new-lkas-lines
 dbc=new-lkas-lines
 fix_gitmodules_shallow(){
@@ -2718,6 +2775,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=rdxgas
 dbc=rdxgas
@@ -2766,6 +2824,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=pedal25before
 dbc=pedal25before
 fix_gitmodules_shallow(){
@@ -2812,6 +2871,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=pedal25after
 dbc=sp-fix-pedal-sng
@@ -2860,6 +2920,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=rdx-2026
 dbc=rdx-2026
 fix_gitmodules_shallow(){
@@ -2906,6 +2967,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=24si
 dbc=24si
@@ -2954,6 +3016,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=rdxgasop
 dbc=rdxgasop
 fix_gitmodules_shallow(){
@@ -3000,6 +3063,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=steertest
 dbc=steertest
@@ -3048,6 +3112,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=learn
 dbc=learn
 fix_gitmodules_shallow(){
@@ -3094,6 +3159,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=odyssey-minsteer
 dbc=odyssey-minsteer
@@ -3142,6 +3208,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=deeprl-honda
 dbc=0110-op-honda
 fix_gitmodules_shallow(){
@@ -3188,6 +3255,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=nbox22
 dbc=nbox22
@@ -3236,6 +3304,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=26accord
 dbc=26accord
 fix_gitmodules_shallow(){
@@ -3282,6 +3351,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=brakepressureSP-ci
 dbc=brakepressure
@@ -3330,6 +3400,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=sp-radtest
 dbc=sp-radtest2
 fix_gitmodules_shallow(){
@@ -3376,6 +3447,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=n
 dbc=0111-op-mdx
@@ -3424,6 +3496,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=o
 dbc=0111-op-mdx
 fix_gitmodules_shallow(){
@@ -3470,6 +3543,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=25civ
 dbc=25civtest
@@ -3518,6 +3592,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=boschc
 dbc=0111-clear
 fix_gitmodules_shallow(){
@@ -3564,6 +3639,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=m
 dbc=12ksteer
@@ -3612,6 +3688,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=mdx-25-alphalong
 dbc=canfd-timer
 fix_gitmodules_shallow(){
@@ -3658,6 +3735,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=26si
 dbc=26si-v2
@@ -3706,6 +3784,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=21tlx
 dbc=tlx-alert
 fix_gitmodules_shallow(){
@@ -3752,6 +3831,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=20civsi
 dbc=20civsi
@@ -3800,6 +3880,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=fault-clear
 dbc=fault-clear
 fix_gitmodules_shallow(){
@@ -3846,6 +3927,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=sp-steer
 dbc=sp-steer
@@ -3894,6 +3976,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=crv-steer
 dbc=crv-steer
 fix_gitmodules_shallow(){
@@ -3940,6 +4023,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=25city
 dbc=25city
@@ -3988,6 +4072,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=alphatogglesp
 dbc=alphatogglesp
 fix_gitmodules_shallow(){
@@ -4034,6 +4119,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=alphatoggle
 dbc=alphatoggle
@@ -4082,6 +4168,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=odytest
 dbc=odytest
 fix_gitmodules_shallow(){
@@ -4128,6 +4215,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=0111-op-honda
 dbc=0111-op-honda
@@ -4176,6 +4264,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=0111-op-honda-dev
 dbc=0111-op-honda-dev
 fix_gitmodules_shallow(){
@@ -4222,6 +4311,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=26civic
 dbc=26civic
@@ -4270,6 +4360,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=pilottest
 dbc=pilottest
 fix_gitmodules_shallow(){
@@ -4316,6 +4407,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=slowsteer1
 dbc=slowsteer1
@@ -4364,6 +4456,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=slowsteer2
 dbc=slowsteer2
 fix_gitmodules_shallow(){
@@ -4410,6 +4503,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=slowsteer3
 dbc=slowsteer1
@@ -4466,6 +4560,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=000-rdx-slowsteerop
 dbc=rdx-slowsteer
 panda=cursor/pt-steer-bypass-comma-base-d5d4
@@ -4521,6 +4616,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=000-mdx-sp
 dbc=sp-acura-mdx-3g
 fix_gitmodules_shallow(){
@@ -4567,6 +4663,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=mdx-alphalong-op
 dbc=mdx4g-alphalong-op
@@ -4615,6 +4712,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=mdx-alphalong-sp
 dbc=mdx4g-alphalong-sp
 fix_gitmodules_shallow(){
@@ -4661,6 +4759,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=jpne
 dbc=jpne
@@ -4709,6 +4808,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=26civ
 dbc=26accord
 fix_gitmodules_shallow(){
@@ -4755,6 +4855,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=steermax
 dbc=steermaxnew
@@ -4803,6 +4904,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=accordth
 dbc=accordth
 fix_gitmodules_shallow(){
@@ -4849,6 +4951,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=23tlx
 dbc=23tlx
@@ -4897,6 +5000,7 @@ git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
 
+
 op=18rlx
 dbc=18rlxhybrid
 fix_gitmodules_shallow(){
@@ -4943,6 +5047,7 @@ fix_gitmodules_shallow
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 fix_gitmodules_shallow
 git push origin HEAD:$op
+
 
 op=rlxlead
 dbc=rlxlead
