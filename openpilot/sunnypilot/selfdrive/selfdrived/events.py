@@ -1,5 +1,5 @@
 from openpilot.cereal import custom
-from openpilot.sunnypilot.selfdrive.selfdrived.events_base import EventsBase, Priority, ET, NormalPermanentAlert
+from openpilot.sunnypilot.selfdrive.selfdrived.events_base import EventsBase, ET, NormalPermanentAlert
 
 EventNameSP = custom.OnroadEventSP.EventName
 
