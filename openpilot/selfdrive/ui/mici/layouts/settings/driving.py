@@ -24,11 +24,11 @@ class ExperimentalModeConfirmPage(NavScroller):
     self._scroller.add_widgets([
       GreyBigButton("enabling\nexperimental mode", "scroll to continue",
                     gui_app.texture("icons_mici/setup/warning.png", 64, 64)),
-      GreyBigButton("", "sunnypilot defaults to driving in chill mode."),
+      GreyBigButton("", "openpilot defaults to driving in chill mode."),
       GreyBigButton("", "Experimental mode enables alpha-level features that aren't ready for chill mode."),
       GreyBigButton("End-to-End Longitudinal Control"),
       GreyBigButton("", "Let the driving model control the gas and brakes."),
-      GreyBigButton("", "sunnypilot will drive as it thinks a human would, including stopping for red lights and stop signs."),
+      GreyBigButton("", "openpilot will drive as it thinks a human would, including stopping for red lights and stop signs."),
       GreyBigButton("", "The set speed will only act as an upper bound."),
       GreyBigButton("", "This is an alpha quality feature; mistakes should be expected."),
       GreyBigButton("New Driving Visualization"),
@@ -58,11 +58,10 @@ class DrivingLayoutMici(NavScroller):
     ldw_toggle = BigParamControl("lane departure warnings", "IsLdwEnabled",
                                  description="Warn when you drift across a detected lane line.\n" +
                                              "Only above 31 mph (50 km/h), with no turn signal.")
-    always_on_dm_toggle = BigParamControl("always-on driver monitor", "AlwaysOnDM", description="Monitor the driver even when sunnypilot is not engaged.")
-    enable_openpilot = BigParamControl("enable sunnypilot", "OpenpilotEnabledToggle", toggle_callback=restart_needed_callback,
-                                       description="Enable to use sunnypilot driver assistance.\n" +
+    always_on_dm_toggle = BigParamControl("always-on driver monitor", "AlwaysOnDM", description="Monitor the driver even when openpilot is not engaged.")
+    enable_openpilot = BigParamControl("enable openpilot", "OpenpilotEnabledToggle", toggle_callback=restart_needed_callback,
+                                       description="Enable to use openpilot driver assistance.\n" +
                                                    "Disable to use your car's stock driver assistance.")
-
 
     self._scroller.add_widgets([
       self._personality_toggle,
@@ -73,7 +72,6 @@ class DrivingLayoutMici(NavScroller):
       enable_openpilot,
     ])
 
-    # Toggle lists
     self._refresh_toggles = (
       ("ExperimentalMode", self._experimental_btn),
       ("IsLdwEnabled", ldw_toggle),
@@ -117,13 +115,11 @@ class DrivingLayoutMici(NavScroller):
         self._personality_toggle.set_visible(False)
         ui_state.params.remove("ExperimentalMode")
 
-    # Refresh toggles from params to mirror external changes
     for key, item in self._refresh_toggles:
       item.set_checked(ui_state.params.get_bool(key))
 
   def _on_experimental_mode(self, state: bool):
     if state and not ui_state.params.get_bool("ExperimentalModeConfirmed"):
-      # Don't show enabled state until confirm
       self._experimental_btn.set_checked(False)
 
       def on_confirm():
