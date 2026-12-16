@@ -22,10 +22,6 @@ from openpilot.common.transformations.camera import DEVICE_CAMERAS, DeviceCamera
 from openpilot.common.transformations.orientation import rot_from_euler
 from enum import IntEnum
 
-if gui_app.sunnypilot_ui():
-  from openpilot.selfdrive.ui.sunnypilot.mici.onroad.hud_renderer import HudRendererSP as HudRenderer
-  from openpilot.selfdrive.ui.sunnypilot.ui_state import OnroadTimerStatus
-
 OpState = log.SelfdriveState.OpenpilotState
 CALIBRATED = log.ExtrinsicsCalibration.Status.calibrated
 NARROW_ROAD_CAM = VisionStreamType.VISION_STREAM_NARROW_ROAD
@@ -191,7 +187,7 @@ class AugmentedRoadView(CameraView):
                                        text_color=rl.Color(255, 255, 255, 255),
                                        alignment=TextAlignment.LEFT,
                                        alignment_vertical=TextAlignmentVertical.TOP)
-    self._offroad_sublabel = UnifiedLabel("to use sunnypilot", 40, FontWeight.ROMAN,
+    self._offroad_sublabel = UnifiedLabel("to use openpilot", 40, FontWeight.ROMAN,
                                           text_color=rl.Color(255, 255, 255, int(255 * 0.65)),
                                           alignment=TextAlignment.LEFT)
 
@@ -216,7 +212,7 @@ class AugmentedRoadView(CameraView):
     else:
       self._offroad_label.set_text("start the car")
       self._offroad_label.set_font_size(46)
-      self._offroad_sublabel.set_text("to use sunnypilot")
+      self._offroad_sublabel.set_text("to use openpilot")
 
   def _handle_mouse_release(self, mouse_pos: MousePos):
     # Don't trigger click callback if bookmark was triggered
@@ -280,9 +276,8 @@ class AugmentedRoadView(CameraView):
     self._alert_renderer.render(self._content_rect)
     self._hud_renderer.render(self._content_rect)
 
-    if not show_navigation:
-      self._confidence_ball.set_hidden(alert_to_render is not None and not not_animating_out)
-      self._confidence_ball.render(self._content_rect)
+    self._confidence_ball.set_hidden(show_navigation or (alert_to_render is not None and not not_animating_out))
+    self._confidence_ball.render(self._content_rect)
 
     # Draw fake rounded border
     rl.draw_rectangle_rounded_lines_ex(self._content_rect, 0.2 * 1.02, 10, 50, rl.BLACK)
@@ -440,14 +435,6 @@ class AugmentedRoadView(CameraView):
     self._model_renderer.set_transform(video_transform @ calib_transform)
 
     return self._cached_matrix
-
-  def show_event(self):
-    if gui_app.sunnypilot_ui():
-      ui_state.reset_onroad_sleep_timer(OnroadTimerStatus.RESUME)
-
-  def hide_event(self):
-    if gui_app.sunnypilot_ui():
-      ui_state.reset_onroad_sleep_timer(OnroadTimerStatus.PAUSE)
 
 
 if __name__ == "__main__":
