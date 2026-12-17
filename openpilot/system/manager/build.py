@@ -9,6 +9,37 @@ from openpilot.common.spinner import Spinner
 from openpilot.common.text_window import TextWindow
 from openpilot.common.hardware import HARDWARE, AGNOS
 
+LFS_POINTER_PREFIX = b"version https://git-lfs.github.com/spec/v1"
+BUILD_ONNX_MODELS = (
+  "openpilot/selfdrive/modeld/models/dmonitoring_model.onnx",
+  "openpilot/selfdrive/modeld/models/driving_supercombo.onnx",
+)
+
+
+def _is_lfs_pointer(path: str) -> bool:
+  try:
+    with open(path, "rb") as f:
+      return f.read(len(LFS_POINTER_PREFIX)) == LFS_POINTER_PREFIX
+  except OSError:
+    return False
+
+
+def ensure_lfs_models() -> None:
+  """Materialize ONNX weights when the tree still has git-lfs pointer files."""
+  pointers = [rel for rel in BUILD_ONNX_MODELS if os.path.isfile(p := os.path.join(BASEDIR, rel)) and _is_lfs_pointer(p)]
+  if not pointers:
+    return
+
+  lfs = os.path.join(BASEDIR, "tools/lfs.sh")
+  cmd = [lfs, "pull"] if os.path.isfile(lfs) else ["git", "lfs", "pull"]
+  subprocess.check_call(cmd, cwd=BASEDIR)
+
+  unresolved = [rel for rel in pointers if _is_lfs_pointer(os.path.join(BASEDIR, rel))]
+  if unresolved:
+    files = "\n".join(f"  - {path}" for path in unresolved)
+    raise RuntimeError(f"git-lfs models are still pointer files after pull:\n{files}\nRun: tools/lfs.sh pull")
+
+
 def build() -> None:
   spinner = Spinner()
   spinner.update_progress(0, 100)
@@ -16,6 +47,8 @@ def build() -> None:
   HARDWARE.set_power_save(False)
   if AGNOS:
     os.sched_setaffinity(0, range(8))  # ensure we can use the isolcpus cores
+
+  ensure_lfs_models()
 
   # building with all cores can result in using too much memory, so retry serially
   compile_output: list[bytes] = []
