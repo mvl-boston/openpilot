@@ -19,8 +19,3 @@
   url = https://github.com/tinygrad/tinygrad.git
   branch = master
 	shallow = true
-[submodule "opendbc"]
-	path = opendbc_repo
-	url = https://github.com/mvl-boston/opendbc
-	branch = op-honda-100
-	shallow = true
