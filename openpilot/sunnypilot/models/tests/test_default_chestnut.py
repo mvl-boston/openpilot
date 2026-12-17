@@ -88,7 +88,7 @@ HF_DEFAULTS = {
 }
 
 
-class ModelsDirMixin:
+class ModelsDirMixin(OpenpilotTestCase):
   def setUp(self):
     super().setUp()
     self._tmp = tempfile.TemporaryDirectory()
@@ -107,7 +107,7 @@ class ModelsDirMixin:
       (self.models_dir / name).write_bytes(b"\x80\x05" + name.encode())
 
 
-class TestStockModelDetection(ModelsDirMixin, OpenpilotTestCase):
+class TestStockModelDetection(ModelsDirMixin):
   def test_parse_lfs_pointer(self):
     assert parse_lfs_pointer(lfs_pointer(PKL_OID, 42)) == (PKL_OID, 42)
     assert parse_lfs_pointer("not a pointer") is None
@@ -149,7 +149,7 @@ class TestStockModelDetection(ModelsDirMixin, OpenpilotTestCase):
     assert needs_default_chestnut_download(params, chestnut_present=True) is False
 
 
-class TestResolveFromLfs(ModelsDirMixin, OpenpilotTestCase):
+class TestResolveFromLfs(ModelsDirMixin):
   def setUp(self):
     super().setUp()
     self.write_pointers()
@@ -189,7 +189,7 @@ class TestResolveFromLfs(ModelsDirMixin, OpenpilotTestCase):
       assert resolve_from_lfs(read_stock_pointers()) is None
 
 
-class TestResolveFromHf(ModelsDirMixin, OpenpilotTestCase):
+class TestResolveFromHf(ModelsDirMixin):
   def setUp(self):
     super().setUp()
     self.enterContext(mock.patch.object(default_chestnut, "fetch_hf_defaults", return_value=HF_DEFAULTS))
@@ -246,7 +246,7 @@ class TestResolveFromHf(ModelsDirMixin, OpenpilotTestCase):
       assert resolve_from_hf(STOCK_FILES, PKL_OID) is None
 
 
-class TestResolveOrder(ModelsDirMixin, OpenpilotTestCase):
+class TestResolveOrder(ModelsDirMixin):
   def test_nothing_needed(self):
     self.write_real_files()
     assert resolve_default_chestnut_artifacts() == []
@@ -274,7 +274,7 @@ class TestResolveOrder(ModelsDirMixin, OpenpilotTestCase):
       assert hf.call_args.args == (STOCK_FILES, None)
 
 
-class TestDefaultChestnutDownloader(ModelsDirMixin, OpenpilotTestCase):
+class TestDefaultChestnutDownloader(ModelsDirMixin):
   def test_run_stages_then_installs(self):
     self.write_pointers()
     downloader = DefaultChestnutDownloader()
