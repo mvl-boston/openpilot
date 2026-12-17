@@ -39,16 +39,7 @@ compiler = Dir('#tinygrad_repo/examples/openpilot').abspath
 # build on all cores
 taskset = 'taskset -c 0-7 ' if arch == 'comma_arm64' else ''
 
-LFS_POINTER_PREFIX = b"version https://git-lfs.github.com/spec/v1"
-
-def check_onnx_materialized(onnx_path):
-  path = File(onnx_path).abspath
-  with open(path, "rb") as f:
-    if f.read(len(LFS_POINTER_PREFIX)) == LFS_POINTER_PREFIX:
-      raise Exception(f"{onnx_path} is an unfetched git-lfs pointer; run tools/lfs.sh pull")
-
 def compile_model(onnx_path, pkl_path):
-  check_onnx_materialized(onnx_path)
   onnx_path, target_pkl_path = File(onnx_path).abspath, File(pkl_path).abspath
   cmd = (f'{tg_flags} {mac_brew_string} {taskset}python3 "{compiler}/compile_onnx.py" '
          f'"{onnx_path}" "{target_pkl_path}" --out-of-band --benchmark-runs 1')
