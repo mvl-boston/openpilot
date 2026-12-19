@@ -1,5 +1,5 @@
 import time
-import pyray as rl
+import raylib_nb as rl
 from openpilot.common.params import Params
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import gui_app
@@ -29,14 +29,14 @@ class ExpButton(Widget):
 
   def _update_state(self) -> None:
     selfdrive_state = ui_state.sm["selfdriveState"]
-    self._experimental_mode = selfdrive_state.experimentalMode
+    self._experimental_mode = selfdrive_state.deprecated.experimentalMode
     self._engageable = selfdrive_state.engageable or selfdrive_state.enabled
 
   def _handle_mouse_release(self, _):
     super()._handle_mouse_release(_)
-    if ui_state.has_longitudinal_control:
+    if self._is_toggle_allowed():
       new_mode = not self._experimental_mode
-      self._params.put_bool("ExperimentalMode", new_mode)
+      self._params.put_bool("ExperimentalMode", new_mode, block=True)
 
       # Hold new state temporarily
       self._held_mode = new_mode
@@ -61,3 +61,10 @@ class ExpButton(Widget):
       self._hold_end_time = self._held_mode = None
 
     return self._experimental_mode
+
+  def _is_toggle_allowed(self):
+    if not self._params.get_bool("ExperimentalModeConfirmed"):
+      return False
+
+    # Mirror exp mode toggle using persistent car params
+    return ui_state.has_longitudinal_control

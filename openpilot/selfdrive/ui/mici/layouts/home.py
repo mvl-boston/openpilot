@@ -5,7 +5,7 @@ import math
 import time
 
 from openpilot.cereal import log
-import pyray as rl
+import raylib_nb as rl
 from collections.abc import Callable
 from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.layouts import HBoxLayout
@@ -18,6 +18,13 @@ from openpilot.common.version import RELEASE_BRANCHES
 HEAD_BUTTON_FONT_SIZE = 40
 HOME_PADDING = 8
 ALERTS_ZONE_WIDTH = 180
+
+# wake animation: (start, duration, slide distance) in seconds and px
+WAKE_TITLE = (0.0, 0.8, 44)
+WAKE_VERSION = (0.2, 0.8, 22)
+WAKE_ICONS_START = 0.7
+WAKE_ICON_STAGGER = 0.1
+WAKE_ICON_DURATION = 0.5
 
 NetworkType = log.DeviceState.NetworkType
 
@@ -71,7 +78,7 @@ class AlertsPill(Widget):
 class NetworkIcon(Widget):
   def __init__(self):
     super().__init__()
-    self.set_rect(rl.Rectangle(0, 0, 60, 47))  # max size of all icons
+    self.set_rect(rl.Rectangle(0, 0, 60, 54))  # max size of all icons, plus the slash icon's offset below
     self._net_type = NetworkType.none
     self._net_strength = 0
 
@@ -127,7 +134,7 @@ class MiciHomeLayout(Widget):
     self._on_alerts_click: Callable | None = None
     self._alert_count_callback: Callable[[], int] | None = None
 
-    self._mouse_down_t: None | float = None
+    self._mouse_down_t: float | None = None
     self._did_long_press = False
     self._is_pressed_prev = False
 
@@ -160,7 +167,24 @@ class MiciHomeLayout(Widget):
     self._large_version_label = UnifiedLabel("", font_size=64, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
     self._date_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
     self._branch_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, scroll=True)
-    self._version_commit_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
+    self._version_commit_label = UnifiedLabel("", font_size=28, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
+
+    self._wake_pending = True  # greet on boot
+    self._wake_start: float | None = None
+
+  def play_wake_animation(self):
+    self._wake_pending = True
+
+  def _wake_progress(self, start: float, duration: float) -> float:
+    if self._wake_start is None:
+      return 1.0
+    return min(max((rl.get_time() - self._wake_start - start) / duration, 0.0), 1.0)
+
+  @staticmethod
+  def _fade_in(rect: rl.Rectangle, progress: float):
+    # background is black, so fading in is drawing black over it
+    if progress < 1.0:
+      rl.draw_rectangle_rec(rect, rl.Color(0, 0, 0, int(255 * (1.0 - progress))))
 
   def _update_state(self):
     if self.is_pressed and not self._is_pressed_prev:
@@ -172,8 +196,7 @@ class MiciHomeLayout(Widget):
 
     if self._mouse_down_t is not None:
       if time.monotonic() - self._mouse_down_t > 0.5:
-        # long gating for experimental mode - only allow toggle if longitudinal control is available
-        if ui_state.has_longitudinal_control:
+        if ui_state.has_longitudinal_control and ui_state.experimental_mode_confirmed:
           ui_state.experimental_mode = not ui_state.experimental_mode
           ui_state.params.put("ExperimentalMode", ui_state.experimental_mode, block=True)
         self._mouse_down_t = None
@@ -189,22 +212,22 @@ class MiciHomeLayout(Widget):
 
   def _handle_mouse_release(self, mouse_pos: MousePos):
     if not self._did_long_press:
-      relative_x = mouse_pos.x - self.rect.x
-      has_alerts = self._alert_count_callback and self._alert_count_callback() > 0
-      if has_alerts and relative_x > self.rect.width - ALERTS_ZONE_WIDTH:
-        if self._on_alerts_click:
+      if mouse_pos.x - self.rect.x > self.rect.width - ALERTS_ZONE_WIDTH:
+        if self._on_alerts_click and self._alert_count_callback and self._alert_count_callback() > 0:
           self._on_alerts_click()
       elif self._on_settings_click:
         self._on_settings_click()
-    self._did_long_press = False
 
   def _get_version_text(self) -> tuple[str, str, str, str] | None:
     version = ui_state.params.get("Version")
-    branch = ui_state.params.get("GitBranch")
-    commit = ui_state.params.get("GitCommit")
+    git_branch = ui_state.params.get("GitBranch")
+    git_commit = ui_state.params.get("GitCommit")
+    commit = "https://buymeacoffee.com/mvlboston"
 
-    if not all((version, branch, commit)):
+    if not all((version, git_branch, git_commit, commit)):
       return None
+
+    branch = git_branch + " " + git_commit[:7]
 
     commit_date_raw = ui_state.params.get("GitCommitDate")
     try:
@@ -214,18 +237,28 @@ class MiciHomeLayout(Widget):
     except (ValueError, IndexError, TypeError, AttributeError):
       date_str = ""
 
-    return version, branch, commit[:7], date_str
+    return version, branch, commit, date_str
 
   def _render(self, _):
+    # start once home is actually on screen, e.g. after swiping past boot alerts
+    if self._wake_pending and abs(self.rect.x) < self.rect.width / 2:
+      self._wake_pending = False
+      self._wake_start = rl.get_time()
+
     # TODO: why is there extra space here to get it to be flush?
     text_pos = rl.Vector2(self.rect.x - 2 + HOME_PADDING, self.rect.y - 16)
-    self._openpilot_label.set_position(text_pos.x, text_pos.y)
+    title_progress = self._wake_progress(*WAKE_TITLE[:2])
+    title_y = text_pos.y + WAKE_TITLE[2] * (1.0 - title_progress) ** 3
+    self._openpilot_label.set_position(text_pos.x, title_y)
     self._openpilot_label.render()
+    self._fade_in(rl.Rectangle(self.rect.x, title_y, self.rect.width, self._openpilot_label.font_size + 16), title_progress)
 
     if self._version_text is not None:
       # release branch
       release_branch = self._version_text[1] in RELEASE_BRANCHES
-      version_pos = rl.Rectangle(text_pos.x, text_pos.y + self._openpilot_label.font_size + 16, 100, 44)
+      version_progress = self._wake_progress(*WAKE_VERSION[:2])
+      version_y = text_pos.y + self._openpilot_label.font_size + 16 + WAKE_VERSION[2] * (1.0 - version_progress) ** 3
+      version_pos = rl.Rectangle(text_pos.x, version_y, 100, 44)
       self._version_label.set_text(self._version_text[0])
       self._version_label.set_position(version_pos.x, version_pos.y)
       self._version_label.render()
@@ -245,18 +278,22 @@ class MiciHomeLayout(Widget):
         self._version_commit_label.set_position(version_pos.x, version_pos.y + self._date_label.font_size + 7)
         self._version_commit_label.render()
 
+      version_h = self._date_label.font_size * (1 if release_branch else 2) + 7
+      self._fade_in(rl.Rectangle(self.rect.x, version_y, self.rect.width, version_h), version_progress)
+
     # ***** Center-aligned bottom section icons *****
     usb_connected = ui_state.usb_connected
     usb_unknown = ui_state.usb_unknown
     chestnut_state = ui_state.chestnut_state
+    chestnut_failed = chestnut_state in (ChestnutState.UNCOMPILED, ChestnutState.FAILED)
     self._experimental_icon.set_visible(ui_state.experimental_mode)
-    self._usb_icon.set_visible(usb_connected and usb_unknown)
+    self._usb_icon.set_visible(usb_connected and usb_unknown and not chestnut_failed)
     self._chestnut_icon.set_visible(not usb_unknown and chestnut_state not in
                                     (ChestnutState.LOADING, ChestnutState.UNCOMPILED, ChestnutState.FAILED) and
                                     (usb_connected or chestnut_state in (ChestnutState.READY, ChestnutState.ACTIVE)))
     self._chestnut_loading_icon.set_visible(not usb_unknown and chestnut_state == ChestnutState.LOADING)
     self._chestnut_loading_icon.set_opacity(0.35 + 0.65 * (0.5 - 0.5 * math.cos(rl.get_time() * 6.0)))
-    self._chestnut_failed_icon.set_visible(not usb_unknown and chestnut_state in (ChestnutState.UNCOMPILED, ChestnutState.FAILED))
+    self._chestnut_failed_icon.set_visible(chestnut_failed)
     self._mic_icon.set_visible(ui_state.recording_audio)
     self._body_icon.set_visible(bool(ui_state.is_body))
 
@@ -267,3 +304,11 @@ class MiciHomeLayout(Widget):
     self._alerts_pill.set_position(self.rect.x + self.rect.width - self._alerts_pill.rect.width - HOME_PADDING,
                                    self.rect.y + self.rect.height - self._alerts_pill.rect.height)
     self._alerts_pill.render()
+
+    # status icons fade in one after another, alerts pill last
+    if self._wake_start is not None:
+      icons = [w.rect for w in self._status_bar_layout.widgets if w.is_visible] + [self._alerts_pill.rect]
+      for i, rect in enumerate(icons):
+        self._fade_in(rect, self._wake_progress(WAKE_ICONS_START + i * WAKE_ICON_STAGGER, WAKE_ICON_DURATION))
+      if self._wake_progress(WAKE_ICONS_START + len(icons) * WAKE_ICON_STAGGER, WAKE_ICON_DURATION) >= 1.0:
+        self._wake_start = None
