@@ -6,12 +6,27 @@ from opendbc.car.structs import car
 from openpilot.cereal import log
 from openpilot.selfdrive.controls.lib.longcontrol import LongCtrlState
 from openpilot.selfdrive.controls.lib.longitudinal_planner import LongitudinalPlanner
+from openpilot.selfdrive.modeld.constants import ModelConstants
 
 
-def _sm(experimental: bool, v_ego: float = 20.0):
+def _init_model_v2() -> log.ModelDataV2:
   model = log.ModelDataV2()
   model.action.desiredAcceleration = 0.0
   model.action.shouldStop = False
+  model.meta.disengagePredictions.gasPressProbs = [0.0, 1.0]
+  n = len(ModelConstants.LEAD_T_OFFSETS)
+  for i, lead in enumerate(model.init('leadsV3', n)):
+    lead.prob = 0.0
+    lead.probTime = ModelConstants.LEAD_T_OFFSETS[i]
+    lead.t = ModelConstants.LEAD_T_IDXS
+    lead.x = [200.0] * len(ModelConstants.LEAD_T_IDXS)
+    lead.v = [20.0] * len(ModelConstants.LEAD_T_IDXS)
+    lead.a = [0.0] * len(ModelConstants.LEAD_T_IDXS)
+  return model
+
+
+def _sm(experimental: bool, v_ego: float = 20.0):
+  model = _init_model_v2()
   ss = log.SelfdriveState(enabled=True)
   ss.deprecated.experimentalMode = experimental
   return {
