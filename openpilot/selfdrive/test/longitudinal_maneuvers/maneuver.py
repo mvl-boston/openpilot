@@ -28,6 +28,7 @@ class Maneuver:
     self.enabled = kwargs.get("enabled", True)
     self.personality = kwargs.get("personality", 0)
     self.force_decel = kwargs.get("force_decel", False)
+    self.experimental_mode = kwargs.get("experimental_mode", False)
 
     # eval
     self.ensure_start = kwargs.get("ensure_start", False)
@@ -94,12 +95,15 @@ class Maneuver:
 
     # Model requests more acceleration so the lead policy must handle slowdowns.
     model.action.desiredAcceleration = float(self.a_ego[i] + 0.5)
+    model.action.shouldStop = False
+    ss = log.SelfdriveState(enabled=self.enabled, personality=self.personality)
+    ss.deprecated.experimentalMode = self.experimental_mode
     return {
       'radarState': radar,
       'modelV2': model,
       'carState': car.CarState(vEgo=v_ego, standstill=v_ego < 0.01, vCruise=float(self.v_cruise[i] * CV.MS_TO_KPH)),
       'controlsState': log.ControlsState(longControlState=LongCtrlState.pid if self.enabled else LongCtrlState.off, forceDecel=self.force_decel),
-      'selfdriveState': log.SelfdriveState(personality=self.personality),
+      'selfdriveState': ss,
       'vehicleParameters': log.VehicleParameters(),
     }
 

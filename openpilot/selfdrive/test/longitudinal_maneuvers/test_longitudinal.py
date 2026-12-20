@@ -263,14 +263,20 @@ def create_adv_maneuvers(kwargs):
 
 
 class TestLongitudinalControl(OpenpilotTestCase):
-  @parameterized.expand([m for force_decel in (True, False) for m in create_maneuvers({"force_decel": force_decel})],
-                        ids=lambda m: f"{m.title}_force_decel_{m.force_decel}")
+  @parameterized.expand([
+    m for force_decel in (True, False)
+    for experimental_mode in (False, True)
+    for m in create_maneuvers({"force_decel": force_decel, "experimental_mode": experimental_mode})
+  ], ids=lambda m: f"{m.title}_force_decel_{m.force_decel}_exp_{m.experimental_mode}")
   def test_maneuver(self, maneuver):
     valid, _ = maneuver.evaluate()
     assert valid
 
-  @parameterized.expand([m for p in LONGITUDINAL_PERSONALITY_MAP for m in create_adv_maneuvers({"personality": p})],
-                        ids=lambda m: f"{m.title}_personality_{LONGITUDINAL_PERSONALITY_MAP[m.personality]}")
+  @parameterized.expand([
+    m for p in LONGITUDINAL_PERSONALITY_MAP
+    for experimental_mode in (False, True)
+    for m in create_adv_maneuvers({"personality": p, "experimental_mode": experimental_mode})
+  ], ids=lambda m: f"{m.title}_personality_{LONGITUDINAL_PERSONALITY_MAP[m.personality]}_exp_{m.experimental_mode}")
   def test_adv_maneuver(self, maneuver):
     valid, _ = maneuver.evaluate()
     assert valid
