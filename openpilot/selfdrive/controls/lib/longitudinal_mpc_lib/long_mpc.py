@@ -73,10 +73,20 @@ def get_jerk_factor(personality=log.LongitudinalPersonality.standard):
     raise NotImplementedError("Longitudinal personality not supported")
 
 
-def get_T_FOLLOW(personality=log.LongitudinalPersonality.standard):
+def get_T_FOLLOW(personality=log.LongitudinalPersonality.standard, experimental_mode=True):
+  # v0.11.2 follow times when Experimental Mode is off; v1.0 when on
+  if not experimental_mode:
+    if personality == log.LongitudinalPersonality.relaxed:
+      return 1.75
+    elif personality == log.LongitudinalPersonality.standard:
+      return 1.45
+    elif personality == log.LongitudinalPersonality.aggressive:
+      return 1.25
+    else:
+      raise NotImplementedError("Longitudinal personality not supported")
   if personality in (log.LongitudinalPersonality.relaxed, log.LongitudinalPersonality.standard):
     return 1.45
-  elif personality==log.LongitudinalPersonality.aggressive:
+  elif personality == log.LongitudinalPersonality.aggressive:
     return 1.25
   else:
     raise NotImplementedError("Longitudinal personality not supported")
@@ -285,6 +295,32 @@ class LongitudinalMpc:
     x_lead_traj = x_lead + np.cumsum(T_DIFFS * v_lead_traj)
     return np.column_stack((x_lead_traj, v_lead_traj))
 
+  @staticmethod
+  def extrapolate_lead(x_lead, v_lead, a_lead, a_lead_tau):
+    a_lead_traj = a_lead * np.exp(-a_lead_tau * (T_IDXS**2) / 2.)
+    v_lead_traj = np.clip(v_lead + np.cumsum(T_DIFFS * a_lead_traj), 0.0, 1e8)
+    x_lead_traj = x_lead + np.cumsum(T_DIFFS * v_lead_traj)
+    return np.column_stack((x_lead_traj, v_lead_traj))
+
+  def process_lead_radar(self, lead):
+    v_ego = self.x0[1]
+    if lead is not None and lead.present:
+      x_lead = lead.dRel
+      v_lead = lead.vLead
+      a_lead = lead.aLeadK
+      a_lead_tau = lead.aLeadTau
+    else:
+      x_lead = 50.0
+      v_lead = v_ego + 10.0
+      a_lead = 0.0
+      a_lead_tau = _LEAD_ACCEL_TAU
+
+    min_x_lead = MIN_X_LEAD_FACTOR * (v_ego + v_lead) * (v_ego - v_lead) / (-ACCEL_MIN * 2)
+    x_lead = np.clip(x_lead, min_x_lead, 1e8)
+    v_lead = np.clip(v_lead, 0.0, 1e8)
+    a_lead = np.clip(a_lead, -10., 5.)
+    return self.extrapolate_lead(x_lead, v_lead, a_lead, a_lead_tau)
+
   def process_lead(self, model_lead, radar_lead):
     v_ego = self.x0[1]
     if radar_lead is not None and radar_lead.present:
@@ -330,11 +366,16 @@ class LongitudinalMpc:
 
     return radar_xv
 
-  def update(self, modelV2, radarstate, personality=log.LongitudinalPersonality.standard):
-    t_follow = get_T_FOLLOW(personality)
+  def update(self, radarstate, personality=log.LongitudinalPersonality.standard, modelV2=None,
+             experimental_mode=True):
+    t_follow = get_T_FOLLOW(personality, experimental_mode=experimental_mode)
 
-    lead_xv_0 = self.process_lead(modelV2.leadsV3[0] if modelV2 is not None else None, radarstate.leadOne)
-    lead_xv_1 = self.process_lead(modelV2.leadsV3[1] if modelV2 is not None else None, radarstate.leadTwo)
+    if experimental_mode:
+      lead_xv_0 = self.process_lead(modelV2.leadsV3[0] if modelV2 is not None else None, radarstate.leadOne)
+      lead_xv_1 = self.process_lead(modelV2.leadsV3[1] if modelV2 is not None else None, radarstate.leadTwo)
+    else:
+      lead_xv_0 = self.process_lead_radar(radarstate.leadOne)
+      lead_xv_1 = self.process_lead_radar(radarstate.leadTwo)
 
     # To estimate a safe distance from a moving lead, we calculate how much stopping
     # distance that lead needs as a minimum. We can add that to the current distance
