@@ -6,7 +6,6 @@ from pathlib import Path
 from unittest import mock
 
 from openpilot.common.spinner import Spinner
-from openpilot.system.manager import build
 
 POINTER = b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"0" * 64 + b"\nsize 4096\n"
 BIG_MODEL = "openpilot/selfdrive/modeld/models/big_driving_tinygrad.pkl"
@@ -33,6 +32,10 @@ class FakeSpinner(Spinner):
 
 class TestBuildLfs(unittest.TestCase):
   def setUp(self):
+    # Import in the worker, not during test_runner collection (fork + build imports are unsafe).
+    from openpilot.system.manager import build as build_mod
+    self.build = build_mod
+
     self.tmp = tempfile.TemporaryDirectory()
     self.addCleanup(self.tmp.cleanup)
     self.repo = self.tmp.name
@@ -59,7 +62,7 @@ class TestBuildLfs(unittest.TestCase):
 
     self.online = mock.Mock(return_value=False)
     for name, value in (("online", self.online), ("LFS_RETRY_DELAY", 0), ("LFS_MAX_ONLINE_FAILURES", 3)):
-      patcher = mock.patch.object(build, name, value)
+      patcher = mock.patch.object(self.build, name, value)
       patcher.start()
       self.addCleanup(patcher.stop)
 
@@ -69,36 +72,36 @@ class TestBuildLfs(unittest.TestCase):
 
   def test_lfs_pointers(self):
     # not the downloaded file, the file LFS doesn't track, or the big model
-    self.assertEqual(build.lfs_pointers(self.repo), ["model.bin"])
+    self.assertEqual(self.build.lfs_pointers(self.repo), ["model.bin"])
 
     with tempfile.TemporaryDirectory() as not_a_repo:
-      self.assertEqual(build.lfs_pointers(not_a_repo), [])
+      self.assertEqual(self.build.lfs_pointers(not_a_repo), [])
 
   def test_nothing_to_fetch(self):
     Path(self.repo, "model.bin").write_bytes(b"weights")
-    self.assertFalse(build.fetch_lfs_files(FakeSpinner(), self.repo))
+    self.assertFalse(self.build.fetch_lfs_files(FakeSpinner(), self.repo))
     self.assertEqual(self.calls(), [])
 
   def test_fetch(self):
     spinner = FakeSpinner()
-    self.assertTrue(build.fetch_lfs_files(spinner, self.repo))
-    self.assertEqual(self.calls(), [f"pull --exclude {build.LFS_FETCH_EXCLUDE}"])
+    self.assertTrue(self.build.fetch_lfs_files(spinner, self.repo))
+    self.assertEqual(self.calls(), [f"pull --exclude {self.build.LFS_FETCH_EXCLUDE}"])
     self.assertEqual(spinner.texts, ["finishing update"])
-    self.assertEqual(build.lfs_pointers(self.repo), [])
+    self.assertEqual(self.build.lfs_pointers(self.repo), [])
 
   def test_waits_for_a_connection(self):
     Path(self.repo, "fail_count").write_text("5\n")
     spinner = FakeSpinner()
-    self.assertTrue(build.fetch_lfs_files(spinner, self.repo))
+    self.assertTrue(self.build.fetch_lfs_files(spinner, self.repo))
     self.assertEqual(len(self.calls()), 6)
     self.assertEqual(spinner.texts[-1], "waiting for internet to finish update")
-    self.assertEqual(build.lfs_pointers(self.repo), [])
+    self.assertEqual(self.build.lfs_pointers(self.repo), [])
 
   def test_reports_a_download_that_fails_online(self):
     Path(self.repo, "fail_count").write_text("100\n")
     self.online.return_value = True
     with self.assertRaisesRegex(RuntimeError, "HTTP Error 404"):
-      build.fetch_lfs_files(FakeSpinner(), self.repo)
+      self.build.fetch_lfs_files(FakeSpinner(), self.repo)
     self.assertEqual(len(self.calls()), 3)
 
 
