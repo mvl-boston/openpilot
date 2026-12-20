@@ -116,8 +116,9 @@ class LongitudinalPlanner:
 
   def _update_v0112(self, sm):
     # comma v0.11.2 longitudinal logic (experimental off)
-    if len(sm['carControl'].orientationNED) == 3:
-      accel_coast = get_coast_accel(sm['carControl'].orientationNED[1])
+    car_control = sm['carControl'] if 'carControl' in sm else None
+    if car_control is not None and len(car_control.orientationNED) == 3:
+      accel_coast = get_coast_accel(car_control.orientationNED[1])
     else:
       accel_coast = ACCEL_MAX
 
