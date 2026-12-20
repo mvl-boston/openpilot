@@ -278,7 +278,7 @@ class LongitudinalPlanner:
     if experimental:
       longitudinalPlan.allowThrottle = True
     else:
-      longitudinalPlan.accelBoost = float(self.accel_boost_v0112.total_boost)
+      longitudinalPlan.deprecated.accelBoost = float(self.accel_boost_v0112.total_boost)
       longitudinalPlan.allowThrottle = bool(self.allow_throttle)
 
     pm.send('longitudinalPlan', plan_send)
