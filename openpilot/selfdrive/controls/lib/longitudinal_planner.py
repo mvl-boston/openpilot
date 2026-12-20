@@ -37,7 +37,7 @@ CONTROL_N_T_IDX = ModelConstants.T_IDXS[:CONTROL_N]
 
 def _experimental_mode(sm) -> bool:
   ss = sm['selfdriveState']
-  return bool(ss.deprecated.experimentalMode or ss.experimentalMode)
+  return bool(ss.deprecated.experimentalMode)
 
 
 def get_max_accel(v_ego):
