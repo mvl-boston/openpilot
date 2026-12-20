@@ -23,8 +23,9 @@
 	path = opendbc_repo
 	url = https://github.com/mvl-boston/opendbc
 	branch = slowsteer1
+	shallow = true
 [submodule "panda"]
 	path = panda
-  url = https://github.com/mvl-boston/panda
+	url = https://github.com/mvl-boston/panda
 	branch = slowsteer3
 	shallow = true
