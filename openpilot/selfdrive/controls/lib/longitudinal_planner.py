@@ -14,7 +14,7 @@ from openpilot.selfdrive.controls.lib.curve_speed import CurveSpeed
 from openpilot.selfdrive.controls.lib.longcontrol import LongCtrlState
 from openpilot.selfdrive.controls.lib.longitudinal_mpc_lib.long_mpc import LongitudinalMpc, LongitudinalPlanSource
 from openpilot.selfdrive.controls.lib.longitudinal_mpc_lib.long_mpc import T_IDXS as T_IDXS_MPC
-from openpilot.selfdrive.controls.lib.drive_helpers import CONTROL_N, get_accel_from_plan, should_stop, smooth_value
+from openpilot.selfdrive.controls.lib.drive_helpers import CONTROL_N, get_accel_from_plan, should_stop
 from openpilot.selfdrive.car.cruise import V_CRUISE_MAX, V_CRUISE_UNSET
 from openpilot.common.swaglog import cloudlog
 
@@ -77,17 +77,6 @@ def get_cruise_accel_v10(v_cruise, v_ego, a_cruise_prev, a_target_prev, dt, a_mi
   return target_accel
 
 
-def get_cruise_accel(e2e, v_cruise, v_ego, a_cruise_prev, a_target_prev, dt, a_min=A_CRUISE_MIN):
-  """Used by unit tests; matches v1.0 experimental cruise smoothing."""
-  max_accel = ACCEL_MAX if e2e else get_max_accel(v_ego)
-  target_accel = smooth_value(v_cruise - v_ego, a_cruise_prev, tau=1.0, dt=dt)
-  target_accel = np.clip(target_accel, a_min, max_accel)
-  j_cruise = np.interp(v_ego, J_CRUISE_BP, J_CRUISE_VALS)
-  return float(np.clip(target_accel,
-                       min(a_cruise_prev, a_target_prev) - j_cruise * dt,
-                       a_cruise_prev + j_cruise * dt))
-
-
 class LongitudinalPlanner:
   def __init__(self, CP, init_v=0.0, init_a=0.0, dt=DT_MDL):
     self.CP = CP
@@ -107,9 +96,22 @@ class LongitudinalPlanner:
     self.v_desired_trajectory = np.zeros(CONTROL_N)
     self.a_desired_trajectory = np.zeros(CONTROL_N)
     self.j_desired_trajectory = np.zeros(CONTROL_N)
+    self._last_experimental_mode: bool | None = None
+
+  def _on_experimental_mode_changed(self, experimental: bool) -> None:
+    if experimental:
+      self.accel_boost_v10.reset()
+      self.curve_speed.reset()
+    else:
+      self.accel_boost_v0112.reset()
 
   def update(self, sm):
-    if _experimental_mode(sm):
+    experimental = _experimental_mode(sm)
+    if self._last_experimental_mode is not None and experimental != self._last_experimental_mode:
+      self._on_experimental_mode_changed(experimental)
+    self._last_experimental_mode = experimental
+
+    if experimental:
       self._update_v10(sm)
     else:
       self._update_v0112(sm)
