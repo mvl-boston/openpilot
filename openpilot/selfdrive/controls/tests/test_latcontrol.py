@@ -11,13 +11,14 @@ from opendbc.car.gm.values import CAR as GM
 from opendbc.car.volkswagen.values import CAR as VOLKSWAGEN
 from opendbc.car.vehicle_model import VehicleModel
 from openpilot.common.realtime import DT_CTRL
+from openpilot.selfdrive.controls.lib.latcontrol import LatControl
 from openpilot.selfdrive.controls.lib.latcontrol_pid import LatControlPID
 from openpilot.selfdrive.controls.lib.latcontrol_torque import LatControlTorque
 from openpilot.selfdrive.controls.lib.latcontrol_angle import LatControlAngle
 from openpilot.selfdrive.controls.lib.latcontrol_curvature import LatControlCurvature
 
 
-def lat_controller_for_cp(CP) -> type[LatControlPID]:
+def lat_controller_for_cp(CP) -> type[LatControl]:
   if CP.steerControlType == car.CarParams.SteerControlType.angle:
     return LatControlAngle
   if CP.steerControlType == car.CarParams.SteerControlType.curvature:
