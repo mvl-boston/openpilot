@@ -22,5 +22,5 @@
 [submodule "opendbc"]
 	path = opendbc_repo
 	url = https://github.com/mvl-boston/opendbc
-	branch = op-honda-100
+	branch = odyjdm
 	shallow = true
