@@ -1,7 +1,3 @@
-[submodule "panda"]
-  path = panda
-  url = ../../commaai/panda.git
-	shallow = true
 [submodule "msgq"]
   path = msgq_repo
   url = ../../commaai/msgq.git
@@ -23,4 +19,9 @@
 	path = opendbc_repo
 	url = https://github.com/mvl-boston/opendbc
 	branch = op-steer
+	shallow = true
+[submodule "panda"]
+	path = panda
+	url = https://github.com/mvl-boston/panda
+	branch = op-honda-100-dev
 	shallow = true
