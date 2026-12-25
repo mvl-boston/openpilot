@@ -1,19 +1,27 @@
-[submodule "panda"]
-  path = panda
-  url = ../../commaai/panda.git
-[submodule "opendbc"]
-  path = opendbc_repo
-  url = ../../commaai/opendbc.git
 [submodule "msgq"]
   path = msgq_repo
   url = ../../commaai/msgq.git
+	shallow = true
 [submodule "rednose_repo"]
   path = rednose_repo
   url = ../../commaai/rednose.git
+	shallow = true
 [submodule "teleoprtc_repo"]
   path = teleoprtc_repo
   url = ../../commaai/teleoprtc
+	shallow = true
 [submodule "tinygrad"]
   path = tinygrad_repo
   url = https://github.com/tinygrad/tinygrad.git
   branch = master
+	shallow = true
+[submodule "opendbc"]
+	path = opendbc_repo
+	url = https://github.com/mvl-boston/opendbc
+	branch = op-honda-100-dev
+	shallow = true
+[submodule "panda"]
+	path = panda
+	url = https://github.com/mvl-boston/panda
+	branch = op-honda-100-dev
+	shallow = true
