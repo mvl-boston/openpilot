@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import sys
 import os
 import re
 import datetime
@@ -13,12 +14,12 @@ from pathlib import Path
 
 from openpilot.common.basedir import BASEDIR
 from openpilot.common.params import Params
-from openpilot.common.time_helpers import system_time_valid
+from openpilot.common.time_helpers import is_tls_clock_skew_error, update_https_time_ready
 from openpilot.common.markdown import parse_markdown
 from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 from openpilot.common.hardware import AGNOS, HARDWARE
-from openpilot.common.version import get_build_metadata
+from openpilot.system.updated.branch_switch_compat import apply_branch_switch_compat, reset_foreign_lfs_filter
 
 LOCK_FILE = os.getenv("UPDATER_LOCK_FILE", "/tmp/safe_staging_overlay.lock")
 STAGING_ROOT = os.getenv("UPDATER_STAGING_ROOT", "/data/safe_staging")
@@ -30,12 +31,35 @@ FINALIZED = os.path.join(STAGING_ROOT, "finalized")
 
 OVERLAY_INIT = Path(os.path.join(BASEDIR, ".overlay_init"))
 
+# Where agnos.json may live in the target checkout, depending on how old the
+# target branch is. Ordered from the current layout to the oldest one. The
+# current branch keeps symlinks at the legacy paths so that updaters running
+# pre-restructure code can also find the manifest when switching to it.
+AGNOS_MANIFEST_PATHS = [
+  "openpilot/system/hardware/comma/agnos.json",   # current layout
+  "openpilot/common/hardware/comma/agnos.json",   # direct common path
+  "openpilot/system/hardware/tici/agnos.json",    # upstream tici symlink layout
+  "system/hardware/tici/agnos.json",              # pre "mv root dirs into nested openpilot"
+  "selfdrive/hardware/tici/agnos.json",           # pre "rename selfdrive/hardware to system/hardware"
+  "openpilot/common/hardware/tici/agnos.json",    # pre tici -> comma rename
+]
+
+
+def get_agnos_manifest_path(basedir: str) -> str:
+  for rel_path in AGNOS_MANIFEST_PATHS:
+    manifest_path = os.path.join(basedir, rel_path)
+    if os.path.isfile(manifest_path):
+      return manifest_path
+  raise FileNotFoundError(f"no agnos.json found in {basedir}, tried: {AGNOS_MANIFEST_PATHS}")
+
 # do not allow to engage after this many hours onroad and this many routes
 HOURS_NO_CONNECTIVITY_MAX = 27
 ROUTES_NO_CONNECTIVITY_MAX = 84
 # send an offroad prompt after this many hours onroad and this many routes
 HOURS_NO_CONNECTIVITY_PROMPT = 23
 ROUTES_NO_CONNECTIVITY_PROMPT = 80
+
+WAIT_FOR_TIME_SYNC_STATE = "waiting for time sync..."
 
 
 class UserRequest:
@@ -193,10 +217,13 @@ def finalize_update() -> None:
   t = time.monotonic()
   try:
     run(["git", "gc"], FINALIZED)
-    run(["git", "lfs", "prune"], FINALIZED)
+    lfs = os.path.join(FINALIZED, "tools/lfs.sh")
+    run([lfs, "prune"] if os.path.isfile(lfs) else ["git", "lfs", "prune"], FINALIZED)
     cloudlog.event("Done git cleanup", duration=time.monotonic() - t)
   except subprocess.CalledProcessError:
     cloudlog.exception(f"Failed git cleanup, took {time.monotonic() - t:.3f} s")
+
+  apply_branch_switch_compat(FINALIZED)
 
   set_consistent_flag(True)
   cloudlog.info("done finalizing overlay")
@@ -218,9 +245,7 @@ def handle_agnos_update() -> None:
 
   cloudlog.info(f"Beginning background installation for AGNOS {updated_version}")
 
-  manifest_path = os.path.join(OVERLAY_MERGED, "openpilot/system/hardware/comma/agnos.json")
-  if not os.path.isfile(manifest_path):  # releases before the openpilot/ move
-    manifest_path = os.path.join(OVERLAY_MERGED, "system/hardware/tici/agnos.json")
+  manifest_path = get_agnos_manifest_path(OVERLAY_MERGED)
   target_slot_number = get_target_slot_number()
   flash_agnos_update(manifest_path, target_slot_number, cloudlog)
 
@@ -328,19 +353,14 @@ class Updater:
 
     dt_uptime_onroad = (self.params.get("UptimeOnroad", return_default=True) - last_uptime_onroad) / (60*60)
     dt_route_count = self.params.get("RouteCount", return_default=True) - last_route_count
-    build_metadata = get_build_metadata()
     if failed_count > 15 and exception is not None and self.has_internet:
-      if build_metadata.tested_channel:
-        extra_text = "Ensure the software is correctly installed. Uninstall and re-install if this error persists."
-      else:
-        extra_text = exception
-      set_offroad_alert("Offroad_UpdateFailed", True, extra_text=extra_text)
+      set_offroad_alert("Offroad_UpdateFailed", True)
     elif failed_count > 0:
       if dt_uptime_onroad > HOURS_NO_CONNECTIVITY_MAX and dt_route_count > ROUTES_NO_CONNECTIVITY_MAX:
         set_offroad_alert("Offroad_ConnectivityNeeded", True)
       elif dt_uptime_onroad > HOURS_NO_CONNECTIVITY_PROMPT and dt_route_count > ROUTES_NO_CONNECTIVITY_PROMPT:
-        remaining = max(HOURS_NO_CONNECTIVITY_MAX - dt_uptime_onroad, 1)
-        set_offroad_alert("Offroad_ConnectivityNeededPrompt", True, extra_text=f"{remaining} hour{'' if remaining == 1 else 's'}.")
+        remaining = max(round(HOURS_NO_CONNECTIVITY_MAX - dt_uptime_onroad), 1)
+        set_offroad_alert("Offroad_ConnectivityNeededPrompt", True, extra_text=f"{remaining} hour{'' if remaining == 1 else 's'}")
 
   def check_for_update(self) -> None:
     cloudlog.info("checking for updates")
@@ -386,21 +406,30 @@ class Updater:
     run(["git", "config", "--replace-all", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"], OVERLAY_MERGED)
 
     branch = self.target_branch
-    git_fetch_output = run(["git", "fetch", "origin", branch], OVERLAY_MERGED)
+    git_fetch_output = run(["git", "fetch", "--no-recurse-submodules", "origin", branch], OVERLAY_MERGED)
     cloudlog.info("git fetch success: %s", git_fetch_output)
 
+    reset_foreign_lfs_filter(OVERLAY_MERGED)
+
     cloudlog.info("git reset in progress")
+    # Check out without running the installed LFS client, the new checkout installs its own below
+    nolfs = ["-c", "filter.lfs.process=", "-c", "filter.lfs.required=false", "-c", "core.hooksPath=/dev/null"]
     cmds = [
-      ["git", "checkout", "--force", "--no-recurse-submodules", "-B", branch, "FETCH_HEAD"],
+      ["git", *nolfs, "checkout", "--force", "--no-recurse-submodules", "-B", branch, "FETCH_HEAD"],
       ["git", "branch", "--set-upstream-to", f"origin/{branch}"],
-      ["git", "reset", "--hard"],
+      ["git", *nolfs, "reset", "--hard"],
       ["git", "clean", "-xdff"],
       ["git", "submodule", "sync"],
-      ["git", "submodule", "update", "--init", "--recursive"],
+      ["git", "submodule", "update", "--init", "--recursive", "--depth", "1", "--force"],
       ["git", "submodule", "foreach", "--recursive", "git", "reset", "--hard"],
     ]
     r = [run(cmd, OVERLAY_MERGED) for cmd in cmds]
     cloudlog.info("git reset success: %s", '\n'.join(r))
+
+    # Only checkouts with LFS files need a client, so release updates don't depend on git-lfs
+    if run(["git", "ls-files", ":(attr:filter=lfs)"], OVERLAY_MERGED):
+      lfs = os.path.join(OVERLAY_MERGED, "tools/lfs.sh")
+      run([lfs, "pull"] if os.path.isfile(lfs) else ["git", "lfs", "pull"], OVERLAY_MERGED)
 
     # TODO: show agnos download progress
     if AGNOS:
@@ -413,11 +442,13 @@ class Updater:
 
 
 def main() -> None:
+  # own process group, so manager also stops git gc's children
+  os.setpgrp()
   params = Params()
 
   if params.get_bool("DisableUpdates"):
     cloudlog.warning("updates are disabled by the DisableUpdates param")
-    exit(0)
+    sys.exit(0)
 
   with open(LOCK_FILE, 'w') as ov_lock_fd:
     try:
@@ -450,6 +481,7 @@ def main() -> None:
 
       # Attempt an update
       exception = None
+      time_sync_retry = False
       try:
         # TODO: reuse overlay from previous updated instance if it looks clean
         init_overlay()
@@ -457,9 +489,15 @@ def main() -> None:
         # ensure we have some params written soon after startup
         updater.set_params(False, update_failed_count, exception)
 
-        if not system_time_valid() or first_run:
+        if first_run:
           first_run = False
           wait_helper.sleep(60)
+          continue
+
+        if not update_https_time_ready():
+          params.put("UpdaterState", WAIT_FOR_TIME_SYNC_STATE, block=True)
+          cloudlog.info("waiting for time sync before checking for updates")
+          wait_helper.sleep(30)
           continue
 
         update_failed_count += 1
@@ -481,21 +519,31 @@ def main() -> None:
           write_time_to_param(params, "UpdaterLastFetchTime")
         update_failed_count = 0
       except subprocess.CalledProcessError as e:
-        cloudlog.event(
-          "update process failed",
-          cmd=e.cmd,
-          output=e.output,
-          returncode=e.returncode
-        )
-        exception = f"command failed: {e.cmd}\n{e.output}"
-        OVERLAY_INIT.unlink(missing_ok=True)
+        output = e.output if isinstance(e.output, str) else (e.output.decode("utf-8", "replace") if e.output else "")
+        if is_tls_clock_skew_error(output):
+          cloudlog.info("update git command failed due to clock skew, waiting for time sync")
+          update_failed_count = max(0, update_failed_count - 1)
+          time_sync_retry = True
+          OVERLAY_INIT.unlink(missing_ok=True)
+        else:
+          cloudlog.event(
+            "update process failed",
+            cmd=e.cmd,
+            output=output,
+            returncode=e.returncode
+          )
+          exception = f"command failed: {e.cmd}\n{output}"
+          OVERLAY_INIT.unlink(missing_ok=True)
       except Exception as e:
         cloudlog.exception("uncaught updated exception, shouldn't happen")
         exception = str(e)
         OVERLAY_INIT.unlink(missing_ok=True)
 
       try:
-        params.put("UpdaterState", "idle", block=True)
+        if time_sync_retry:
+          params.put("UpdaterState", WAIT_FOR_TIME_SYNC_STATE, block=True)
+        else:
+          params.put("UpdaterState", "idle", block=True)
         update_successful = (update_failed_count == 0)
         updater.set_params(update_successful, update_failed_count, exception)
       except Exception:
@@ -503,7 +551,10 @@ def main() -> None:
 
       # infrequent attempts if we successfully updated recently
       wait_helper.user_request = UserRequest.NONE
-      wait_helper.sleep(5*60 if update_failed_count > 0 else 1.5*60*60)
+      if time_sync_retry:
+        wait_helper.sleep(30)
+      else:
+        wait_helper.sleep(5*60 if update_failed_count > 0 else 1.5*60*60)
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import html
 import subprocess
 import time
 import datetime
@@ -19,6 +20,7 @@ STATE_TO_DISPLAY_TEXT = {
   "checking...": tr("checking..."),
   "downloading...": tr("downloading..."),
   "finalizing update...": tr("finalizing update..."),
+  "waiting for time sync...": tr("waiting for time sync..."),
 }
 
 
@@ -52,7 +54,7 @@ class SoftwareLayout(Widget):
   def __init__(self):
     super().__init__()
 
-    self._onroad_label = ListItem(lambda: tr("Updates are only downloaded while the car is off."))
+    self._onroad_label = ListItem(lambda: tr("Updates are only downloaded while the car is off."), action_item=None)
     self._version_item = text_item(lambda: tr("Current Version"), ui_state.params.get("UpdaterCurrentDescription") or "")
     self._download_btn = button_item(lambda: tr("Download"), lambda: tr("CHECK"), callback=self._on_download_update)
 
@@ -112,6 +114,16 @@ class SoftwareLayout(Widget):
       display_text = STATE_TO_DISPLAY_TEXT.get(updater_state, updater_state)
       self._download_btn.action_item.set_value(display_text)
     else:
+      exc = (ui_state.params.get("LastUpdateException") or "") if failed_count > 0 else ""
+      if isinstance(exc, bytes):
+        exc = exc.decode("utf-8", "replace")
+      if exc:
+        self._download_btn.set_description(f"<pre>{html.escape(exc)}</pre>")
+        self._download_btn._set_description_visible(True)
+      else:
+        self._download_btn._set_description_visible(False)
+        self._download_btn.set_description("")
+
       if failed_count > 0:
         self._download_btn.action_item.set_value(tr("failed to check for update"))
         self._download_btn.action_item.set_text(tr("CHECK"))
