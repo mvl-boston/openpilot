@@ -78,10 +78,10 @@ void LiveStream::handleEvent(kj::ArrayPtr<capnp::word> data) {
   capnp::FlatArrayMessageReader reader(data);
   auto event = reader.getRoot<cereal::Event>();
   if (event.which() == cereal::Event::Which::CAN) {
-    const uint64_t mono_time = event.getLogMonoTime();
+    const uint64_t event_mono_time = event.getLogMonoTime();
     std::lock_guard lk(lock);
     for (const auto &c : event.getCan()) {
-      received_events_.push_back(newEvent(mono_time, c));
+      received_events_.push_back(newEvent(can_data_mono_time(event_mono_time, c), c));
     }
   }
 }
