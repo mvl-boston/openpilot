@@ -90,7 +90,7 @@ HF_DEFAULTS = {
 
 class ModelsDirMixin:
   def setUp(self):
-    super().setUp()  # ty: ignore[safe-super]
+    super().setUp()  # ty: ignore[missing-attribute]
     self._tmp = tempfile.TemporaryDirectory()
     self.addCleanup(self._tmp.cleanup)  # ty: ignore[missing-attribute]
     self.models_dir = Path(self._tmp.name)
