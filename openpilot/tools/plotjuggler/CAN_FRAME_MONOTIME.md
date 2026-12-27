@@ -10,6 +10,8 @@
 
 **JotPluggler** uses `monoTime` when present (`generate_event_extractors.py`).
 
+**Cabana** (live panda + route replay) resolves each frame with `can_data_mono_time()` in `abstractstream.h`.
+
 ## PlotJuggler (companion PR)
 
 PlotJuggler is **not** vendored here; `juggle.py` downloads [commaai/PlotJuggler](https://github.com/commaai/PlotJuggler) release binaries. To see ms detail in PlotJuggler, merge a plugin change in **`plotjuggler_plugins/DataLoadRlog/rlog_parser.cpp`**:

@@ -20,6 +20,12 @@
 #include "tools/cabana/utils/util.h"
 #include "tools/replay/util.h"
 
+// Per-frame time when pandad stamps CanData.monoTime; else the batched Event.logMonoTime.
+inline uint64_t can_data_mono_time(uint64_t event_mono_time, const cereal::CanData::Reader &c) {
+  const uint64_t frame_mono = c.getMonoTime();
+  return frame_mono != 0 ? frame_mono : event_mono_time;
+}
+
 class AbstractStream {
 public:
   AbstractStream();
