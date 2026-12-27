@@ -20,6 +20,13 @@
 #include "tools/cabana/utils/util.h"
 #include "tools/replay/util.h"
 
+// Cabana time axis for one CAN frame: new rlogs use CanData.monoTime (pandad-stamped);
+// legacy rlogs leave monoTime at 0, so use the batched Event.logMonoTime for every frame in the event.
+inline uint64_t can_data_mono_time(uint64_t event_mono_time, const cereal::CanData::Reader &c) {
+  const uint64_t frame_mono = c.getMonoTime();
+  return frame_mono != 0U ? frame_mono : event_mono_time;
+}
+
 class AbstractStream {
 public:
   AbstractStream();
