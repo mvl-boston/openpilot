@@ -37,7 +37,7 @@ void ReplayStream::mergeSegments() {
           capnp::FlatArrayMessageReader reader(e.data);
           auto event = reader.getRoot<cereal::Event>();
           for (const auto &c : event.getCan()) {
-            const CanEvent *ce = newEvent(e.mono_time, c);
+            const CanEvent *ce = newEvent(can_data_mono_time(e.mono_time, c), c);
             new_events.push_back(ce);
             msg_events[{.source = ce->src, .address = ce->address}].push_back(ce);
           }
@@ -91,13 +91,13 @@ bool ReplayStream::loadRoute(const std::string &route, const std::string &data_d
 bool ReplayStream::eventFilter(const Event *event) {
   static double prev_update_ts = 0;
   if (event->which == cereal::Event::Which::CAN) {
-    double current_sec = toSeconds(event->mono_time);
     capnp::FlatArrayMessageReader reader(event->data);
     auto e = reader.getRoot<cereal::Event>();
     for (const auto &c : e.getCan()) {
       MessageId id = {.source = c.getSrc(), .address = c.getAddress()};
       const auto dat = c.getDat();
-      updateEvent(id, current_sec, (const uint8_t*)dat.begin(), dat.size());
+      const double frame_sec = toSeconds(can_data_mono_time(event->mono_time, c));
+      updateEvent(id, frame_sec, (const uint8_t*)dat.begin(), dat.size());
     }
   }
 
