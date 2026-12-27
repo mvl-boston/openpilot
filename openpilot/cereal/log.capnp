@@ -410,6 +410,8 @@ struct CanData {
   address @0 :UInt32;
   dat     @2 :Data;
   src     @3 :UInt8;
+  # Per-frame monotonic time (ns). 0 = use parent Event.logMonoTime (legacy logs).
+  monoTime @4 :UInt64;
 
   deprecated :group {
     busTime @1 :UInt16;

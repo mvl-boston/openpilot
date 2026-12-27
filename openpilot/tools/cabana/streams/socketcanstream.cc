@@ -1,5 +1,6 @@
 #include "tools/cabana/streams/socketcanstream.h"
 
+#include "common/timing.h"
 #include <linux/can.h>
 #include <linux/can/raw.h>
 #include <net/if.h>
@@ -84,9 +85,11 @@ void SocketCanStream::streamThread() {
     MessageBuilder msg;
     auto evt = msg.initEvent();
     auto canData = evt.initCan(1);
+    const uint64_t mono_time = nanos_since_boot();
     canData[0].setAddress(frame.can_id & CAN_EFF_MASK);
     canData[0].setSrc(0);
     canData[0].setDat(kj::arrayPtr(frame.data, len));
+    canData[0].setMonoTime(mono_time);
 
     handleEvent(capnp::messageToFlatArray(msg));
   }

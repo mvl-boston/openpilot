@@ -1,5 +1,6 @@
 #include "tools/cabana/streams/pandastream.h"
 
+#include "common/timing.h"
 #include <chrono>
 #include <cstdio>
 #include <thread>
@@ -64,6 +65,7 @@ void PandaStream::streamThread() {
       canData[i].setAddress(raw_can_data[i].address);
       canData[i].setDat(kj::arrayPtr((uint8_t*)raw_can_data[i].dat.data(), raw_can_data[i].dat.size()));
       canData[i].setSrc(raw_can_data[i].src);
+      canData[i].setMonoTime(nanos_since_boot());
     }
 
     handleEvent(capnp::messageToFlatArray(msg));
