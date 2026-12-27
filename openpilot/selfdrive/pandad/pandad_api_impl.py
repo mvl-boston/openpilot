@@ -46,8 +46,6 @@ def can_list_to_can_capnp(can_msgs, msgtype='can', valid=True):
   if _cached_writer_fields is None and len(can_msgs) > 0:
     _cached_writer_fields = _get_writer_fields(can_data[0].schema)
 
-  mono_ns = int(time.monotonic() * 1e9)
-  mono_f = can_data[0].schema.fields.get('monoTime') if len(can_msgs) > 0 else None
   if _cached_writer_fields is not None:
     addr_f, dat_f, src_f = _cached_writer_fields
     for i, msg in enumerate(can_msgs):
@@ -55,8 +53,6 @@ def can_list_to_can_capnp(can_msgs, msgtype='can', valid=True):
       f._set_by_field(addr_f, msg[0])
       f._set_by_field(dat_f, msg[1])
       f._set_by_field(src_f, msg[2])
-      if mono_f is not None:
-        f._set_by_field(mono_f, mono_ns)
 
   return dat.to_bytes()
 
