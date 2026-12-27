@@ -90,12 +90,12 @@ HF_DEFAULTS = {
 
 class ModelsDirMixin:
   def setUp(self):
-    super().setUp()
+    super().setUp()  # ty: ignore[safe-super]
     self._tmp = tempfile.TemporaryDirectory()
-    self.addCleanup(self._tmp.cleanup)
+    self.addCleanup(self._tmp.cleanup)  # ty: ignore[missing-attribute]
     self.models_dir = Path(self._tmp.name)
     for module in (modeld_helpers, default_chestnut):
-      self.enterContext(mock.patch.object(module, "MODELS_DIR", self.models_dir))
+      self.enterContext(mock.patch.object(module, "MODELS_DIR", self.models_dir))  # ty: ignore[missing-attribute]
 
   def write_pointers(self) -> None:
     (self.models_dir / CANONICAL_PKL).write_text(lfs_pointer(PKL_OID, 799941965))
