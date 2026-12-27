@@ -258,10 +258,12 @@ class Generator:
     service_kind = "CanServiceKind::Can" if service_name == "can" else "CanServiceKind::Sendcan"
     self.emit(indent, f"const CanServiceKind can_service = {service_kind};")
     self.emit(indent, f"for (const auto &msg : event.{accessor('get', service_name)}()) {{")
-    self.emit(indent + 2, "append_can_frame(can_service, static_cast<uint8_t>(msg.getSrc()), msg.getAddress(), msg.getDeprecated().getBusTime(), msg.getDat(), tm, series);")  # noqa: E501
+    self.emit(indent + 2, "const uint64_t frame_mono = msg.getMonoTime() ? msg.getMonoTime() : log_mono_time;")
+    self.emit(indent + 2, "const double frame_tm = static_cast<double>(frame_mono) / 1.0e9 - time_offset;")
+    self.emit(indent + 2, "append_can_frame(can_service, static_cast<uint8_t>(msg.getSrc()), msg.getAddress(), msg.getDeprecated().getBusTime(), msg.getDat(), frame_tm, series);")  # noqa: E501
     self.emit(indent + 2, "if (skip_raw_can) {")
     self.emit(indent + 4, "const auto dat = msg.getDat();")
-    self.emit(indent + 4, f"decode_can_frame(can_dbc, {cxx_string(service_name)}, static_cast<uint8_t>(msg.getSrc()), msg.getAddress(), dat.begin(), dat.size(), tm, series);")  # noqa: E501
+    self.emit(indent + 4, f"decode_can_frame(can_dbc, {cxx_string(service_name)}, static_cast<uint8_t>(msg.getSrc()), msg.getAddress(), dat.begin(), dat.size(), frame_tm, series);")  # noqa: E501
     self.emit(indent + 2, "}")
     self.emit(indent, "}")
     self.emit(indent, "if (skip_raw_can) {")

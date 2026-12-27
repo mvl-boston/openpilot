@@ -100,6 +100,7 @@ void can_recv(Panda *panda, PubMaster *pm) {
       canData[i].setAddress(raw_can_data[i].address);
       canData[i].setDat(kj::arrayPtr((uint8_t*)raw_can_data[i].dat.data(), raw_can_data[i].dat.size()));
       canData[i].setSrc(raw_can_data[i].src);
+      canData[i].setMonoTime(nanos_since_boot());
     }
     pm->send("can", msg);
   }
