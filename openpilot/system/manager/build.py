@@ -34,13 +34,9 @@ def is_lfs_pointer(path: str) -> bool:
     return False
 
 
-def build_onnx_pointers(basedir: str = BASEDIR) -> list[str]:
-  return [rel for rel in BUILD_ONNX_MODELS if is_lfs_pointer(os.path.join(basedir, rel))]
-
-
 def lfs_pointers(basedir: str = BASEDIR) -> list[str]:
   """LFS files whose contents were never downloaded."""
-  pointers = set(build_onnx_pointers(basedir))
+  pointers = {rel for rel in BUILD_ONNX_MODELS if is_lfs_pointer(os.path.join(basedir, rel))}
   try:
     tracked = subprocess.check_output(["git", "ls-files", "-z", ":(attr:filter=lfs)"], cwd=basedir, stderr=subprocess.DEVNULL)
   except (OSError, subprocess.CalledProcessError):
@@ -56,18 +52,6 @@ def lfs_pointers(basedir: str = BASEDIR) -> list[str]:
     except OSError:
       continue
   return sorted(pointers)
-
-
-def ensure_build_onnx_models(basedir: str = BASEDIR) -> None:
-  pending = build_onnx_pointers(basedir)
-  if not pending:
-    return
-  files = "\n".join(f"  - {path}" for path in pending)
-  raise RuntimeError(
-    "Driving models were not downloaded (git-lfs pointer files).\n"
-    f"{files}\n"
-    "Connect to the internet and reboot, or run: tools/lfs.sh pull",
-  )
 
 
 def online() -> bool:
@@ -130,11 +114,6 @@ def build() -> None:
         spinner.update_progress(0, 100)
     except RuntimeError as e:
       fail(spinner, "openpilot failed to download files", str(e))
-
-  try:
-    ensure_build_onnx_models()
-  except RuntimeError as e:
-    fail(spinner, "openpilot failed to download files", str(e))
 
   # building with all cores can result in using too much memory, so retry serially
   compile_output: list[bytes] = []
