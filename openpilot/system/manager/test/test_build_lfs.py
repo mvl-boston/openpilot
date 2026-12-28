@@ -10,6 +10,7 @@ from openpilot.system.manager import build
 
 POINTER = b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"0" * 64 + b"\nsize 4096\n"
 BIG_MODEL = "openpilot/selfdrive/modeld/models/big_driving_tinygrad.pkl"
+DRIVING_ONNX = "openpilot/selfdrive/modeld/models/driving_supercombo.onnx"
 
 # fails as often as the fail_count file says, then downloads model.bin
 LFS_SH = """#!/bin/sh
@@ -73,6 +74,15 @@ class TestBuildLfs(unittest.TestCase):
 
     with tempfile.TemporaryDirectory() as not_a_repo:
       self.assertEqual(build.lfs_pointers(not_a_repo), [])
+
+  def test_onnx_pointers_trigger_fetch(self):
+    Path(self.repo, "model.bin").write_bytes(b"weights")
+    onnx_dir = Path(self.repo, "openpilot/selfdrive/modeld/models")
+    onnx_dir.mkdir(parents=True, exist_ok=True)
+    (onnx_dir / "driving_supercombo.onnx").write_bytes(POINTER)
+    self.assertEqual(build.lfs_pointers(self.repo), [DRIVING_ONNX])
+    self.assertTrue(build.fetch_lfs_files(FakeSpinner(), self.repo))
+    self.assertEqual(self.calls(), [f"pull --exclude {build.LFS_FETCH_EXCLUDE}"])
 
   def test_nothing_to_fetch(self):
     Path(self.repo, "model.bin").write_bytes(b"weights")
