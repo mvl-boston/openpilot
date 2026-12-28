@@ -14,6 +14,11 @@ from openpilot.common.text_window import TextWindow
 from openpilot.common.hardware import HARDWARE, AGNOS
 
 LFS_POINTER_PREFIX = b"version https://git-lfs.github.com/spec/v1\n"
+# model compile reads these directly; always check them even if git ls-files is unavailable
+BUILD_ONNX_MODELS = (
+  "openpilot/selfdrive/modeld/models/dmonitoring_model.onnx",
+  "openpilot/selfdrive/modeld/models/driving_supercombo.onnx",
+)
 # only runs on an external GPU and is too big to wait for at boot, updated fetches it with the next update
 LFS_FETCH_EXCLUDE = "openpilot/selfdrive/modeld/models/big_*"
 LFS_HOST = "huggingface.co"
@@ -21,25 +26,48 @@ LFS_RETRY_DELAY = 5.
 LFS_MAX_ONLINE_FAILURES = 20
 
 
+def is_lfs_pointer(path: str) -> bool:
+  try:
+    with open(path, "rb") as f:
+      return f.read(len(LFS_POINTER_PREFIX)) == LFS_POINTER_PREFIX
+  except OSError:
+    return False
+
+
+def build_onnx_pointers(basedir: str = BASEDIR) -> list[str]:
+  return [rel for rel in BUILD_ONNX_MODELS if is_lfs_pointer(os.path.join(basedir, rel))]
+
+
 def lfs_pointers(basedir: str = BASEDIR) -> list[str]:
   """LFS files whose contents were never downloaded."""
+  pointers = set(build_onnx_pointers(basedir))
   try:
     tracked = subprocess.check_output(["git", "ls-files", "-z", ":(attr:filter=lfs)"], cwd=basedir, stderr=subprocess.DEVNULL)
   except (OSError, subprocess.CalledProcessError):
-    return []
+    return sorted(pointers)
 
-  pointers = []
   for name in filter(None, tracked.decode(errors="surrogateescape").split("\0")):
     path = os.path.join(basedir, name)
     try:
       if fnmatch.fnmatchcase(name, LFS_FETCH_EXCLUDE) or os.path.islink(path) or os.path.getsize(path) > 1024:
         continue
-      with open(path, "rb") as f:
-        if f.read(len(LFS_POINTER_PREFIX)) == LFS_POINTER_PREFIX:
-          pointers.append(name)
+      if is_lfs_pointer(path):
+        pointers.add(name)
     except OSError:
       continue
-  return pointers
+  return sorted(pointers)
+
+
+def ensure_build_onnx_models(basedir: str = BASEDIR) -> None:
+  pending = build_onnx_pointers(basedir)
+  if not pending:
+    return
+  files = "\n".join(f"  - {path}" for path in pending)
+  raise RuntimeError(
+    "Driving models were not downloaded (git-lfs pointer files).\n"
+    f"{files}\n"
+    "Connect to the internet and reboot, or run: tools/lfs.sh pull",
+  )
 
 
 def online() -> bool:
@@ -102,6 +130,11 @@ def build() -> None:
         spinner.update_progress(0, 100)
     except RuntimeError as e:
       fail(spinner, "openpilot failed to download files", str(e))
+
+  try:
+    ensure_build_onnx_models()
+  except RuntimeError as e:
+    fail(spinner, "openpilot failed to download files", str(e))
 
   # building with all cores can result in using too much memory, so retry serially
   compile_output: list[bytes] = []

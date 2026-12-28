@@ -10,6 +10,8 @@ from openpilot.system.manager import build
 
 POINTER = b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"0" * 64 + b"\nsize 4096\n"
 BIG_MODEL = "openpilot/selfdrive/modeld/models/big_driving_tinygrad.pkl"
+DRIVING_ONNX = "openpilot/selfdrive/modeld/models/driving_supercombo.onnx"
+DM_ONNX = "openpilot/selfdrive/modeld/models/dmonitoring_model.onnx"
 
 # fails as often as the fail_count file says, then downloads model.bin
 LFS_SH = """#!/bin/sh
@@ -19,6 +21,9 @@ if [ "$(wc -l < calls)" -le "$(cat fail_count)" ]; then
   exit 1
 fi
 printf 'weights' > model.bin
+mkdir -p openpilot/selfdrive/modeld/models
+printf 'onnx' > openpilot/selfdrive/modeld/models/driving_supercombo.onnx
+printf 'onnx' > openpilot/selfdrive/modeld/models/dmonitoring_model.onnx
 """
 
 
@@ -73,6 +78,32 @@ class TestBuildLfs(unittest.TestCase):
 
     with tempfile.TemporaryDirectory() as not_a_repo:
       self.assertEqual(build.lfs_pointers(not_a_repo), [])
+
+  def test_build_onnx_pointers_without_git(self):
+    onnx_dir = Path(self.repo, "openpilot/selfdrive/modeld/models")
+    onnx_dir.mkdir(parents=True, exist_ok=True)
+    (onnx_dir / "driving_supercombo.onnx").write_bytes(POINTER)
+    self.assertEqual(build.build_onnx_pointers(self.repo), [DRIVING_ONNX])
+    self.assertEqual(build.lfs_pointers(self.repo), sorted([DRIVING_ONNX, "model.bin"]))
+
+  def test_ensure_build_onnx_models(self):
+    onnx_dir = Path(self.repo, "openpilot/selfdrive/modeld/models")
+    onnx_dir.mkdir(parents=True, exist_ok=True)
+    (onnx_dir / "driving_supercombo.onnx").write_bytes(POINTER)
+    (onnx_dir / "dmonitoring_model.onnx").write_bytes(b"onnx")
+    with self.assertRaisesRegex(RuntimeError, "Driving models were not downloaded"):
+      build.ensure_build_onnx_models(self.repo)
+
+  def test_fetch_when_only_onnx_models_are_pointers(self):
+    Path(self.repo, "model.bin").write_bytes(b"weights")
+    onnx_dir = Path(self.repo, "openpilot/selfdrive/modeld/models")
+    onnx_dir.mkdir(parents=True, exist_ok=True)
+    (onnx_dir / "driving_supercombo.onnx").write_bytes(POINTER)
+    (onnx_dir / "dmonitoring_model.onnx").write_bytes(POINTER)
+
+    spinner = FakeSpinner()
+    self.assertTrue(build.fetch_lfs_files(spinner, self.repo))
+    self.assertEqual(build.build_onnx_pointers(self.repo), [])
 
   def test_nothing_to_fetch(self):
     Path(self.repo, "model.bin").write_bytes(b"weights")
