@@ -201,7 +201,7 @@ class MiciHomeLayout(Widget):
     version = ui_state.params.get("Version")
     git_branch = ui_state.params.get("GitBranch")
     git_commit = ui_state.params.get("GitCommit")
-    commit = "op-honda-100 update available"
+    commit = "sp-honda-202612 update available"
 
     if not all((version, git_branch, git_commit, commit)):
       return None
