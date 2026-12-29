@@ -22,7 +22,7 @@ constexpr float COMPARE_WIDTH = 50.0f;
 
 std::string formatTime(uint64_t mono_time) {
   char buf[32] = {};
-  snprintf(buf, sizeof(buf), "%.2f", can->toSeconds(mono_time));
+  snprintf(buf, sizeof(buf), "%.3f", can->toSeconds(mono_time));
   return buf;
 }
 
