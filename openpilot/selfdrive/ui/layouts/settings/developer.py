@@ -2,10 +2,11 @@ from openpilot.common.params import Params
 from openpilot.selfdrive.ui.layouts.settings.common import (LANE_CENTER_OFFSET_LABELS, LANE_CENTER_OFFSET_VALUES,
                                                             LANE_CENTERING_E2E_AUTHORITY_LABELS, LANE_CENTERING_E2E_AUTHORITY_VALUES,
                                                             closest_value_index)
+from openpilot.selfdrive.ui.layouts.settings.honda_curve import HondaCurveControl, honda_curve_unit
 from openpilot.selfdrive.ui.widgets.ssh_key import ssh_key_item
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.widgets import Widget
-from openpilot.system.ui.widgets.list_view import multiple_button_item, toggle_item
+from openpilot.system.ui.widgets.list_view import ListItem, multiple_button_item, toggle_item
 from openpilot.system.ui.widgets.scroller_tici import Scroller
 from openpilot.system.ui.widgets.confirm_dialog import ConfirmDialog
 from openpilot.system.ui.lib.application import gui_app
@@ -42,6 +43,10 @@ DESCRIPTIONS = {
   'lane_centering_e2e_authority': tr_noop(
     "How strongly a confident end-to-end model path can override lane centering when it deliberately departs the lane center. " +
     "100% gives the model full authority; 0% disables break-in."
+  ),
+  'honda_curve': tr_noop(
+    "How far below the cruise set speed curve slowdown may target, in display units (mph or km/h). "
+    "0 disables curve slowdown; 10 at a 65 mph set speed allows slowing to 55 mph."
   ),
 }
 
@@ -141,6 +146,13 @@ class DeveloperLayout(Widget):
       callback=self._on_lane_centering_e2e_authority,
     )
 
+    self._honda_curve = ListItem(
+      title=lambda: tr("Honda Curve"),
+      description=lambda: tr(DESCRIPTIONS["honda_curve"]) + f" ({honda_curve_unit()}).",
+      action_item=HondaCurveControl(),
+    )
+    self._honda_curve.set_visible(lambda: ui_state.CP is not None and ui_state.CP.brand == "honda")
+
     self._scroller = Scroller([
       self._adb_toggle,
       self._ssh_toggle,
@@ -154,6 +166,7 @@ class DeveloperLayout(Widget):
       self._lane_centering_pause_toggle,
       self._lane_center_offset_setting,
       self._lane_centering_e2e_authority_setting,
+      self._honda_curve,
     ], line_separator=True, spacing=0)
 
     # Toggles should be not available to change in onroad state
@@ -169,6 +182,7 @@ class DeveloperLayout(Widget):
 
   def _update_toggles(self):
     ui_state.update_params()
+    self._honda_curve.action_item.refresh()
 
     # Hide non-release toggles on release builds
     # TODO: we can do an onroad cycle, but alpha long toggle requires a deinit function to re-enable radar and not fault

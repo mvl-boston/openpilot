@@ -7,6 +7,7 @@ from openpilot.system.ui.lib.application import gui_app
 from openpilot.selfdrive.ui.layouts.settings.common import (LANE_CENTER_OFFSET_LABELS, LANE_CENTER_OFFSET_VALUES,
                                                             LANE_CENTERING_E2E_AUTHORITY_LABELS, LANE_CENTERING_E2E_AUTHORITY_VALUES,
                                                             closest_value_index, restart_needed_callback)
+from openpilot.selfdrive.ui.mici.layouts.settings.honda_curve import HondaCurveButton
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.selfdrive.ui.widgets.ssh_key import SshKeyFetcher
 
@@ -109,6 +110,8 @@ class DeveloperLayoutMici(NavScroller):
                                                                description="How strongly a confident end-to-end model path can override lane " +
                                                                            "centering when it deliberately departs the lane center. 100% gives the " +
                                                                            "model full authority; 0% disables break-in.")
+    self._honda_curve_btn = HondaCurveButton()
+    self._honda_curve_btn.set_visible(lambda: ui_state.CP is not None and ui_state.CP.brand == "honda")
 
     self._scroller.add_widgets([
       self._adb_toggle,
@@ -124,6 +127,7 @@ class DeveloperLayoutMici(NavScroller):
       self._lane_centering_pause_toggle,
       self._lane_center_offset_toggle,
       self._lane_centering_e2e_authority_toggle,
+      self._honda_curve_btn,
     ])
 
     # Toggle lists
@@ -201,6 +205,7 @@ class DeveloperLayoutMici(NavScroller):
       LANE_CENTERING_E2E_AUTHORITY_LABELS[
         closest_value_index(LANE_CENTERING_E2E_AUTHORITY_VALUES, ui_state.params.get("LaneCenteringE2EAuthority", return_default=True))])
     self._update_lane_centering_settings_enabled(ui_state.params.get_bool("LaneCentering"))
+    self._honda_curve_btn.refresh()
 
   def _update_lane_centering_settings_enabled(self, enabled: bool):
     self._lane_centering_pause_toggle.set_enabled(enabled)
