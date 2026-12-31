@@ -13,21 +13,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -35,8 +43,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -62,21 +72,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -84,8 +102,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -111,21 +131,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -133,8 +161,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -160,21 +190,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -182,8 +220,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -209,21 +249,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -231,8 +279,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -258,21 +308,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -280,8 +338,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -307,21 +367,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -329,8 +397,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -356,21 +426,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -378,8 +456,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -405,21 +485,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -427,8 +515,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -454,21 +544,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -476,8 +574,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -503,21 +603,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -525,8 +633,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -552,21 +662,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -574,8 +692,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -601,21 +721,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -623,8 +751,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -650,21 +780,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -672,8 +810,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -699,21 +839,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -721,8 +869,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -748,21 +898,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -770,8 +928,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -797,21 +957,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -819,8 +987,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -846,21 +1016,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -868,8 +1046,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -895,21 +1075,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -917,8 +1105,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -944,21 +1134,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -966,8 +1164,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -993,21 +1193,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1015,8 +1223,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1042,21 +1252,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1064,8 +1282,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1091,21 +1311,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1113,8 +1341,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1140,21 +1370,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1162,8 +1400,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1189,21 +1429,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1211,8 +1459,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1238,21 +1488,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1260,8 +1518,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1287,21 +1547,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1309,8 +1577,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1336,21 +1606,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1358,8 +1636,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1385,21 +1665,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1407,8 +1695,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1434,21 +1724,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1456,8 +1754,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1483,21 +1783,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1505,8 +1813,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1532,21 +1842,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1554,8 +1872,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1582,21 +1902,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1606,8 +1934,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1633,21 +1963,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1655,8 +1993,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1683,21 +2023,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1707,8 +2055,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1735,21 +2085,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1759,8 +2117,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1786,21 +2146,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1808,8 +2176,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1835,21 +2205,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1857,8 +2235,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1884,21 +2264,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1906,8 +2294,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1933,21 +2323,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -1955,8 +2353,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -1982,21 +2382,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2004,8 +2412,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2031,21 +2441,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2053,8 +2471,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2080,21 +2500,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2102,8 +2530,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2129,21 +2559,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2151,8 +2589,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2178,21 +2618,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2200,8 +2648,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2227,21 +2677,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2249,8 +2707,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2276,21 +2736,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2298,8 +2766,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2325,21 +2795,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2347,8 +2825,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2374,21 +2854,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2396,8 +2884,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2423,21 +2913,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2445,8 +2943,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2472,21 +2972,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2494,8 +3002,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2521,21 +3031,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2543,8 +3061,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2570,21 +3090,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2592,8 +3120,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2619,21 +3149,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2641,8 +3179,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2668,21 +3208,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2690,8 +3238,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2717,21 +3267,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2739,8 +3297,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2766,21 +3326,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2788,8 +3356,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2815,21 +3385,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2837,8 +3415,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2864,21 +3444,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2886,8 +3474,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2913,21 +3503,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2935,8 +3533,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -2962,21 +3562,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -2984,8 +3592,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3011,21 +3621,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3033,8 +3651,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3060,21 +3680,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3082,8 +3710,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3109,21 +3739,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3131,8 +3769,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3158,21 +3798,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3180,8 +3828,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3207,21 +3857,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3229,8 +3887,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3256,21 +3916,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3278,8 +3946,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3305,21 +3975,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3327,8 +4005,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3354,21 +4034,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3376,8 +4064,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3403,21 +4093,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3425,8 +4123,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3452,21 +4152,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3474,8 +4182,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3501,21 +4211,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3523,8 +4241,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3550,21 +4270,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3572,8 +4300,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3599,21 +4329,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3621,8 +4359,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3648,21 +4388,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3670,8 +4418,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3697,21 +4447,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3719,8 +4477,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3746,21 +4506,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3768,8 +4536,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3795,21 +4565,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3817,8 +4595,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3844,21 +4624,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3866,8 +4654,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3893,21 +4683,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3915,8 +4713,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3942,21 +4742,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -3964,8 +4772,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -3991,21 +4801,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4013,8 +4831,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4040,21 +4860,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4062,8 +4890,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4089,21 +4919,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4111,8 +4949,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4138,21 +4978,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4160,8 +5008,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4187,21 +5037,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4209,8 +5067,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4236,21 +5096,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4258,8 +5126,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4285,21 +5155,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4307,8 +5185,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4334,21 +5214,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4356,8 +5244,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4383,21 +5273,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4405,8 +5303,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4433,21 +5333,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4457,8 +5365,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4485,21 +5395,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4509,8 +5427,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4536,21 +5456,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4558,8 +5486,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4585,21 +5515,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4607,8 +5545,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4634,21 +5574,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4656,8 +5604,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4683,21 +5633,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4705,8 +5663,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4732,21 +5692,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4754,8 +5722,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4781,21 +5751,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4803,8 +5781,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4830,21 +5810,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4852,8 +5840,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4879,21 +5869,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4901,8 +5899,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4928,21 +5928,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4950,8 +5958,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -4977,21 +5987,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -4999,8 +6017,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -5026,21 +6046,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -5048,8 +6076,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -5075,21 +6105,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -5097,8 +6135,10 @@ git config -f .gitmodules --remove-section submodule.opendbc 2>/dev/null || true
 fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo
-git_nolfs commit -m "repointing opendbc_repo"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -5125,21 +6165,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -5149,8 +6197,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -5177,21 +6227,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -5201,8 +6259,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
@@ -5229,21 +6289,29 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 export GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 GIT_TERMINAL_PROMPT=0
 git_nolfs(){ git -c filter.lfs.process= -c filter.lfs.required=false -c core.hooksPath=/dev/null "$@"; }
+rm_leftover_worktree(){
+rm -rf openpilot/sunnypilot sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+}
+restore_opendbc_link(){
+[ -e opendbc_repo/opendbc ]&&ln -sfn opendbc_repo/opendbc opendbc
+}
 git_nolfs remote set-url origin git@github.com:mvl-boston/openpilot.git
 git_nolfs fetch --prune origin "$op"
-git_nolfs clean -ffdx
+rm_leftover_worktree
+git_nolfs clean -ffdx -q
+rm_leftover_worktree
 git_nolfs checkout -f -B "$op" "origin/$op"
 git_nolfs reset --hard "origin/$op"
 rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
-rm -rf sunnypilot/neural_network_data openpilot/sunnypilot/neural_network_data 2>/dev/null || true
+rm_leftover_worktree
 git_nolfs reset --hard "origin/$op"
 test "$(git_nolfs branch --show-current)" = "$op"
 test "$(git_nolfs rev-parse HEAD)" = "$(git_nolfs rev-parse "origin/$op")"
 git_nolfs submodule sync --recursive
 git_nolfs submodule deinit -f --all 2>/dev/null || true
-git_nolfs submodule update --init --recursive --force
+git_nolfs submodule update --init --recursive --force -q
 git_nolfs submodule foreach --recursive 'GIT_LFS_SKIP_SMUDGE=1 GIT_LFS_SKIP_PUSH=1 git -c core.hooksPath=/dev/null -c filter.lfs.process= -c filter.lfs.required=false reset --hard'
-git_nolfs submodule foreach --recursive git clean -ffdx
+git_nolfs submodule foreach --recursive git clean -ffdx -q
 fix_gitmodules_shallow
 rm -rf opendbc_repo opendbc .git/modules/opendbc .git/modules/opendbc_repo panda .git/modules/panda
 git config -f .gitmodules --remove-section submodule.opendbc_repo 2>/dev/null || true
@@ -5253,8 +6321,10 @@ fix_gitmodules_shallow
 git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-boston/opendbc opendbc_repo
 git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-boston/panda panda
 fix_gitmodules_shallow
-git_nolfs add .gitmodules opendbc_repo panda
-git_nolfs commit -m "repointing opendbc_repo and panda"
+restore_opendbc_link
+rm_leftover_worktree
+git_nolfs add .gitmodules opendbc_repo opendbc panda
+if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
 git_nolfs submodule update --init --recursive --force
