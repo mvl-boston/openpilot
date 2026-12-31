@@ -5,7 +5,7 @@ from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import FontWeight, TextAlignment
 from openpilot.system.ui.lib.multilang import tr
 from openpilot.system.ui.widgets.label import gui_label
-from openpilot.system.ui.widgets.list_view import ItemAction, BUTTON_HEIGHT, BUTTON_BORDER_RADIUS
+from openpilot.system.ui.widgets.list_view import ItemAction, BUTTON_HEIGHT
 
 HONDA_CURVE_PARAM = "HondaCurveParams"
 HONDA_CURVE_MIN = 0

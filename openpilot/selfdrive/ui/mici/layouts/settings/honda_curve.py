@@ -14,6 +14,7 @@ from openpilot.selfdrive.ui.mici.widgets.button import BigButton, LABEL_COLOR
 from openpilot.selfdrive.ui.mici.widgets.dialog import BigDialogBase
 from openpilot.system.ui.lib.application import FontWeight, TextAlignment, gui_app
 from openpilot.system.ui.lib.multilang import tr
+from openpilot.system.ui.lib.text_measure import measure_text_cached
 from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.label import UnifiedLabel
 from openpilot.system.ui.widgets.list_view import BUTTON_HEIGHT
@@ -47,7 +48,7 @@ class HondaCurveAdjuster(Widget):
     self._increase.render(rl.Rectangle(rect.x + rect.width - STEP_BUTTON_WIDTH - 80, y, STEP_BUTTON_WIDTH, BUTTON_HEIGHT))
     font = gui_app.font(FontWeight.BOLD)
     text = str(self._value)
-    text_size = rl.measure_text_ex(font, text, VALUE_FONT_SIZE, -3)
+    text_size = measure_text_cached(font, text, VALUE_FONT_SIZE, -3)
     rl.draw_text_ex(font, text, rl.Vector2(rect.x + (rect.width - text_size.x) / 2, y + (BUTTON_HEIGHT - text_size.y) / 2),
                     VALUE_FONT_SIZE, -3, rl.WHITE)
 

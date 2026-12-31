@@ -45,7 +45,7 @@ DESCRIPTIONS = {
     "100% gives the model full authority; 0% disables break-in."
   ),
   'honda_curve': tr_noop(
-    "How far below the cruise set speed curve slowdown may target, in display units (mph or km/h). "
+    "How far below the cruise set speed curve slowdown may target, in display units (mph or km/h). " +
     "0 disables curve slowdown; 10 at a 65 mph set speed allows slowing to 55 mph."
   ),
 }
