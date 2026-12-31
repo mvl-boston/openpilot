@@ -1,11 +1,11 @@
-# mvl-cleanup-repoint-paste.sh — each block must start with REPOINT_PASTE_VER=7
+# mvl-cleanup-repoint-paste.sh — each block must start with REPOINT_PASTE_VER=8
 # https://raw.githubusercontent.com/mvl-boston/openpilot/cursor/mvl-cleanup-repoint-script-83de/mvl-cleanup-repoint-paste.sh
 op=brakefault
 dbc=brakefault-maker
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -59,7 +59,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -74,10 +74,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=000-mdx-dailydriver
 dbc=mdx-dailydriver
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -131,7 +131,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -146,10 +146,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=stopsign
 dbc=combined_stop_sign
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -203,7 +203,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -218,10 +218,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=long-tune-bosch-newtest
 dbc=combined_long_tune_newpid
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -275,7 +275,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -290,10 +290,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=000-mdx-staging
 dbc=combined-honda-spacelab
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -347,7 +347,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -362,10 +362,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=long-tune-bosch
 dbc=combined_long_tune_old_finger
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -419,7 +419,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -434,10 +434,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=099-honda-morecars
 dbc=combined-honda
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -491,7 +491,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -506,10 +506,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=0101-honda-downtoride
 dbc=combined-honda-new
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -563,7 +563,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -578,10 +578,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=wheeljerk-baseline
 dbc=wheeljerk-baseline
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -635,7 +635,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -650,10 +650,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=0910-honda-vfof
 dbc=combined-honda
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -707,7 +707,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -722,10 +722,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=pilot-test
 dbc=canfd-pilot
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -779,7 +779,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -794,10 +794,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=lanelines
 dbc=lanelines-test
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -851,7 +851,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -866,10 +866,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=serialtest
 dbc=serialtest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -923,7 +923,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -938,10 +938,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-honda-test
 dbc=sp-honda-test
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -995,7 +995,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1010,10 +1010,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=ody-sg
 dbc=odyssey-singapore
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1067,7 +1067,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1082,10 +1082,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rdx-2022
 dbc=RDX_2022_new
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1139,7 +1139,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1154,10 +1154,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=mdx-2022
 dbc=mdx-2022
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1211,7 +1211,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1226,10 +1226,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=mdx-2022-notja
 dbc=mdx-2022-notja
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1283,7 +1283,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1298,10 +1298,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=integra
 dbc=integra
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1355,7 +1355,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1370,10 +1370,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=0101-honda-nevada
 dbc=combined-honda-new
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1427,7 +1427,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1442,10 +1442,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=spacelab-test
 dbc=combined-honda-spacelab-serialtest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1499,7 +1499,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1514,10 +1514,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-clarity-test
 dbc=sp-clarityfix
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1571,7 +1571,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1586,10 +1586,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=16-crv
 dbc=16-crv
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1643,7 +1643,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1658,10 +1658,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=accord-2025
 dbc=accord-2025-finger
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1715,7 +1715,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1730,10 +1730,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-mdxtest
 dbc=sp-mdxhybrid-test
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1787,7 +1787,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1802,10 +1802,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-mdx-c3test
 dbc=sp-mdx-premmr-c3test
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1859,7 +1859,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1874,10 +1874,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rlx-test1
 dbc=rlx-step21
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -1931,7 +1931,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -1946,10 +1946,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rlx-test2
 dbc=rlx-steeronly1
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2003,7 +2003,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2018,10 +2018,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=crv-sa
 dbc=crv-south-africa
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2075,7 +2075,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2090,10 +2090,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=bosch-c-longfix
 dbc=bosch-c-longfix
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2147,7 +2147,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2162,10 +2162,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=0101-honda-spacelab
 dbc=combined-honda-spacelab
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2219,7 +2219,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2234,10 +2234,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=op-honda-100
 dbc=op-honda-100
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2291,7 +2291,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2306,11 +2306,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=op-honda-100-dev
 dbc=op-honda-100-dev
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=op-honda-100-dev
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2366,7 +2366,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2381,10 +2381,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-honda-202508
 dbc=sp-honda-202508
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2438,7 +2438,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2453,11 +2453,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-honda-202612
 dbc=sp-honda-202612
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=sp-honda-202612
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2513,7 +2513,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2528,11 +2528,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-honda-dev-2027001
 dbc=sp-honda-202612
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=sp-honda-202612
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2588,7 +2588,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2603,10 +2603,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=mtcivichatch
 dbc=mtcivichatch
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2660,7 +2660,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2675,10 +2675,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=peter
 dbc=peter
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2732,7 +2732,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2747,10 +2747,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=steermax
 dbc=steermax
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2804,7 +2804,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2819,10 +2819,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=steermax10
 dbc=steermax10
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2876,7 +2876,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2891,10 +2891,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=steerline
 dbc=steerline
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -2948,7 +2948,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -2963,10 +2963,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=steermax-c3
 dbc=steermax-c3
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3020,7 +3020,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3035,10 +3035,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=ody-tw
 dbc=ody-tw
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3092,7 +3092,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3107,10 +3107,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-stoptest-202511
 dbc=sp-stoptest-202511
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3164,7 +3164,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3179,10 +3179,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=fit-taiwan
 dbc=fit-taiwan
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3236,7 +3236,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3251,10 +3251,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-nidec-test
 dbc=sp-nidec-long
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3308,7 +3308,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3323,10 +3323,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rlx-sp-test
 dbc=rlx-sp-test
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3380,7 +3380,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3395,10 +3395,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rlx-sp-test2
 dbc=rlx-sp-test2
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3452,7 +3452,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3467,10 +3467,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=crvsteer
 dbc=minsteerspeed
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3524,7 +3524,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3539,10 +3539,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=fit-mt
 dbc=fit-mt
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3596,7 +3596,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3611,10 +3611,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=22tlx
 dbc=22tlx
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3668,7 +3668,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3683,10 +3683,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=braketest
 dbc=sp-braketest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3740,7 +3740,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3755,10 +3755,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=hondae
 dbc=hondae
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3812,7 +3812,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3827,10 +3827,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=crveu
 dbc=crveu
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3884,7 +3884,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3899,10 +3899,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=15accord5
 dbc=accordau_new5
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -3956,7 +3956,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -3971,10 +3971,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=mdx-2022-brake
 dbc=mdx-2022-brake
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4028,7 +4028,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4043,10 +4043,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=new-lkas-lines
 dbc=new-lkas-lines
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4100,7 +4100,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4115,10 +4115,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rdxgas
 dbc=rdxgas
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4172,7 +4172,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4187,10 +4187,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=pedal25before
 dbc=pedal25before
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4244,7 +4244,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4259,10 +4259,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=pedal25after
 dbc=sp-fix-pedal-sng
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4316,7 +4316,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4331,10 +4331,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rdx-2026
 dbc=rdx-2026
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4388,7 +4388,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4403,10 +4403,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=24si
 dbc=24si
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4460,7 +4460,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4475,10 +4475,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rdxgasop
 dbc=rdxgasop
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4532,7 +4532,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4547,10 +4547,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=steertest
 dbc=steertest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4604,7 +4604,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4619,10 +4619,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=learn
 dbc=learn
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4676,7 +4676,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4691,10 +4691,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=odyssey-minsteer
 dbc=odyssey-minsteer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4748,7 +4748,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4763,10 +4763,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=deeprl-honda
 dbc=0110-op-honda
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4820,7 +4820,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4835,10 +4835,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=nbox22
 dbc=nbox22
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4892,7 +4892,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4907,10 +4907,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=brakepressureSP-ci
 dbc=brakepressure
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -4964,7 +4964,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -4979,10 +4979,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-radtest
 dbc=sp-radtest2
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5036,7 +5036,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5051,10 +5051,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=n
 dbc=0111-op-mdx
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5108,7 +5108,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5123,10 +5123,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=o
 dbc=0111-op-mdx
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5180,7 +5180,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5195,10 +5195,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=25civ
 dbc=25civtest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5252,7 +5252,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5267,10 +5267,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=boschc
 dbc=0111-clear
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5324,7 +5324,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5339,10 +5339,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=m
 dbc=12ksteer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5396,7 +5396,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5411,10 +5411,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=mdx-25-alphalong
 dbc=canfd-timer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5468,7 +5468,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5483,10 +5483,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=26si
 dbc=26si-v2
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5540,7 +5540,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5555,10 +5555,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=21tlx
 dbc=tlx-alert
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5612,7 +5612,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5627,10 +5627,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=20civsi
 dbc=20civsi
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5684,7 +5684,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5699,10 +5699,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=fault-clear
 dbc=fault-clear
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5756,7 +5756,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5771,10 +5771,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-steer
 dbc=sp-steer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5828,7 +5828,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5843,10 +5843,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=crv-steer
 dbc=crv-steer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5900,7 +5900,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5915,10 +5915,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=25city
 dbc=25city
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -5972,7 +5972,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -5987,10 +5987,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=alphatogglesp
 dbc=alphatogglesp
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6044,7 +6044,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6059,10 +6059,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=alphatoggle
 dbc=alphatoggle
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6116,7 +6116,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6131,10 +6131,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=odytest
 dbc=odytest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6188,7 +6188,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6203,10 +6203,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=0111-op-honda
 dbc=0111-op-honda
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6260,7 +6260,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6275,10 +6275,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=0111-op-honda-dev
 dbc=0111-op-honda-dev
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6332,7 +6332,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6347,10 +6347,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=26civic
 dbc=26civic
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6404,7 +6404,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6419,10 +6419,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=pilottest
 dbc=pilottest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6476,7 +6476,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6491,11 +6491,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=slowsteer3
 dbc=slowsteer3
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=slowsteer3
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6551,7 +6551,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6566,11 +6566,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=000-rdx-slowsteerop
 dbc=rdx-slowsteer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=cursor/pt-steer-bypass-comma-base-d5d4
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6626,7 +6626,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6641,10 +6641,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=000-mdx-sp
 dbc=sp-acura-mdx-3g
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6698,7 +6698,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6713,10 +6713,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=mdx-alphalong-op
 dbc=mdx4g-alphalong-op
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6770,7 +6770,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6785,10 +6785,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=mdx-alphalong-sp
 dbc=mdx4g-alphalong-sp
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6842,7 +6842,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6857,10 +6857,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=jpne
 dbc=jpne
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6914,7 +6914,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -6929,10 +6929,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=26civ
 dbc=26accord
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -6986,7 +6986,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7001,10 +7001,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=steermax
 dbc=steermaxnew
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7058,7 +7058,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7073,10 +7073,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=accordth
 dbc=accordth
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7130,7 +7130,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7145,10 +7145,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=23tlx
 dbc=23tlx
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7202,7 +7202,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7217,10 +7217,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=18rlx
 dbc=18rlxhybrid
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7274,7 +7274,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7289,10 +7289,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=rlxlead
 dbc=cursor/rlx-hud-passthrough-test-0510
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7346,7 +7346,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7361,10 +7361,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=odyjdm
 dbc=odyjdm
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7418,7 +7418,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7433,10 +7433,10 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=000-mdx-pedaltest
 dbc=mdx-pedaltest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7490,7 +7490,7 @@ git_nolfs submodule add --force --name opendbc -b "$dbc" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc
+git_nolfs add -f .gitmodules opendbc_repo opendbc
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7505,11 +7505,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=op-steer
 dbc=op-steer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=op-honda-100-dev
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7565,7 +7565,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7580,11 +7580,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=sp-steer
 dbc=sp-steer
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=sp-honda-dev-202608
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7640,7 +7640,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
@@ -7655,11 +7655,11 @@ git_nolfs push --force-with-lease="refs/heads/${op}:$(git_nolfs rev-parse "origi
 
 op=alphatest
 dbc=alphatest
-REPOINT_PASTE_VER=7
+REPOINT_PASTE_VER=8
 panda=cursor/honda-bosch-radar-long-race-ed2d
 (
 set -e
-test "${REPOINT_PASTE_VER:-0}" = 7 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=7)"; exit 1; }
+test "${REPOINT_PASTE_VER:-0}" = 8 || { echo "Stale paste: copy this block from raw mvl-cleanup-repoint-paste.sh (need REPOINT_PASTE_VER=8)"; exit 1; }
 fix_gitmodules_shallow(){
 [ -f .gitmodules ]||return 0
 while IFS= read -r key
@@ -7715,7 +7715,7 @@ git_nolfs submodule add --force --name panda -b "$panda" https://github.com/mvl-
 fix_gitmodules_shallow
 restore_opendbc_link
 rm_leftover_worktree
-git_nolfs add .gitmodules opendbc_repo opendbc panda
+git_nolfs add -f .gitmodules opendbc_repo opendbc panda
 if ! git_nolfs diff --cached --quiet; then git_nolfs commit -m "repointing opendbc_repo and panda"; else ensure_clean_worktree; fi
 fix_gitmodules_shallow
 git_nolfs submodule sync --recursive
