@@ -13,10 +13,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -35,7 +40,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -54,10 +61,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -76,7 +88,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -95,10 +109,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -117,7 +136,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -136,10 +157,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -158,7 +184,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -177,10 +205,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -199,7 +232,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -218,10 +253,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -240,7 +280,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -259,10 +301,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -281,7 +328,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -300,10 +349,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -322,7 +376,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -341,10 +397,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -363,7 +424,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -382,10 +445,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -404,7 +472,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -423,10 +493,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -445,7 +520,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -464,10 +541,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -486,7 +568,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -505,10 +589,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -527,7 +616,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -546,10 +637,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -568,7 +664,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -587,10 +685,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -609,7 +712,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -628,10 +733,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -650,7 +760,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -669,10 +781,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -691,7 +808,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -710,10 +829,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -732,7 +856,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -751,10 +877,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -773,7 +904,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -792,10 +925,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -814,7 +952,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -833,10 +973,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -855,7 +1000,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -874,10 +1021,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -896,7 +1048,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -915,10 +1069,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -937,7 +1096,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -956,10 +1117,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -978,7 +1144,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -997,10 +1165,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1019,7 +1192,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1038,10 +1213,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1060,7 +1240,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1079,10 +1261,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1101,7 +1288,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1120,10 +1309,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1142,7 +1336,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1161,10 +1357,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1183,7 +1384,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1202,10 +1405,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1224,7 +1432,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1243,10 +1453,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1265,7 +1480,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1284,10 +1501,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1306,7 +1528,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1326,10 +1550,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1350,7 +1579,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1369,10 +1600,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1391,7 +1627,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1411,10 +1649,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1435,7 +1678,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1455,10 +1700,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1479,7 +1729,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1498,10 +1750,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1520,7 +1777,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1539,10 +1798,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1561,7 +1825,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1580,10 +1846,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1602,7 +1873,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1621,10 +1894,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1643,7 +1921,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1662,10 +1942,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1684,7 +1969,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1703,10 +1990,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1725,7 +2017,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1744,10 +2038,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1766,7 +2065,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1785,10 +2086,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1807,7 +2113,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1826,10 +2134,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1848,7 +2161,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1867,10 +2182,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1889,7 +2209,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1908,10 +2230,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1930,7 +2257,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1949,10 +2278,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -1971,7 +2305,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -1990,10 +2326,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2012,7 +2353,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2031,10 +2374,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2053,7 +2401,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2072,10 +2422,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2094,7 +2449,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2113,10 +2470,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2135,7 +2497,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2154,10 +2518,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2176,7 +2545,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2195,10 +2566,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2217,7 +2593,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2236,10 +2614,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2258,7 +2641,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2277,10 +2662,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2299,7 +2689,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2318,10 +2710,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2340,7 +2737,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2359,10 +2758,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2381,7 +2785,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2400,10 +2806,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2422,7 +2833,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2441,10 +2854,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2463,7 +2881,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2482,10 +2902,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2504,7 +2929,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2523,10 +2950,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2545,7 +2977,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2564,10 +2998,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2586,7 +3025,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2605,10 +3046,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2627,7 +3073,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2646,10 +3094,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2668,7 +3121,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2687,10 +3142,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2709,7 +3169,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2728,10 +3190,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2750,7 +3217,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2769,10 +3238,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2791,7 +3265,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2810,10 +3286,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2832,7 +3313,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2851,10 +3334,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2873,7 +3361,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2892,10 +3382,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2914,7 +3409,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2933,10 +3430,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2955,7 +3457,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -2974,10 +3478,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -2996,7 +3505,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3015,10 +3526,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3037,7 +3553,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3056,10 +3574,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3078,7 +3601,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3097,10 +3622,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3119,7 +3649,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3138,10 +3670,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3160,7 +3697,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3179,10 +3718,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3201,7 +3745,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3220,10 +3766,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3242,7 +3793,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3261,10 +3814,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3283,7 +3841,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3302,10 +3862,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3324,7 +3889,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3343,10 +3910,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3365,7 +3937,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3384,10 +3958,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3406,7 +3985,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3425,10 +4006,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3447,7 +4033,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3466,10 +4054,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3488,7 +4081,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3507,10 +4102,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3529,7 +4129,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3548,10 +4150,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3570,7 +4177,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3589,10 +4198,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3611,7 +4225,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3630,10 +4246,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3652,7 +4273,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3671,10 +4294,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3693,7 +4321,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3713,10 +4343,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3737,7 +4372,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3757,10 +4394,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3781,7 +4423,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3800,10 +4444,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3822,7 +4471,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3841,10 +4492,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3863,7 +4519,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3882,10 +4540,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3904,7 +4567,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3923,10 +4588,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3945,7 +4615,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -3964,10 +4636,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -3986,7 +4663,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4005,10 +4684,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4027,7 +4711,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4046,10 +4732,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4068,7 +4759,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4087,10 +4780,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4109,7 +4807,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4128,10 +4828,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4150,7 +4855,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4169,10 +4876,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4191,7 +4903,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4210,10 +4924,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4232,7 +4951,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4251,10 +4972,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4273,7 +4999,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4293,10 +5021,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4317,7 +5050,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4337,10 +5072,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4361,7 +5101,9 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
 
 
@@ -4381,10 +5123,15 @@ done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.pat
 }
 git remote set-url origin git@github.com:mvl-boston/openpilot.git
 git fetch --prune origin "$op"
-git switch -C "$op" "origin/$op"
-git reset --hard "origin/$op"
 git clean -ffdx
+git checkout -f -B "$op" "origin/$op"
+git reset --hard "origin/$op"
+if command -v git-lfs >/dev/null; then git lfs install --local; git lfs pull; fi
+rm -f openpilot/common/tests/fixtures/qrcode_*.npz 2>/dev/null || true
+git reset --hard "origin/$op"
 if command -v git-lfs >/dev/null; then git lfs pull; fi
+test "$(git branch --show-current)" = "$op"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$op")"
 git submodule sync --recursive
 git submodule deinit -f --all 2>/dev/null || true
 git submodule update --init --recursive --force
@@ -4405,5 +5152,7 @@ fix_gitmodules_shallow
 git submodule sync --recursive
 git submodule update --init --recursive --force
 fix_gitmodules_shallow
-git push origin HEAD:"$op"
+test "$(git branch --show-current)" = "$op"
+git fetch origin "$op"
+git push --force-with-lease="refs/heads/${op}:$(git rev-parse "origin/$op")" origin "HEAD:${op}"
 )
