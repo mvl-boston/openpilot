@@ -1,8 +1,12 @@
 from openpilot.common.params import Params
+from openpilot.selfdrive.ui.layouts.settings.common import (LANE_CENTER_OFFSET_LABELS, LANE_CENTER_OFFSET_VALUES,
+                                                            LANE_CENTERING_E2E_AUTHORITY_LABELS, LANE_CENTERING_E2E_AUTHORITY_VALUES,
+                                                            closest_value_index)
+from openpilot.selfdrive.ui.layouts.settings.honda_curve import HondaCurveControl, honda_curve_unit
 from openpilot.selfdrive.ui.widgets.ssh_key import ssh_key_item
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.widgets import Widget
-from openpilot.system.ui.widgets.list_view import toggle_item
+from openpilot.system.ui.widgets.list_view import ListItem, multiple_button_item, toggle_item
 from openpilot.system.ui.widgets.scroller_tici import Scroller
 from openpilot.system.ui.widgets.confirm_dialog import ConfirmDialog
 from openpilot.system.ui.lib.application import gui_app
@@ -22,8 +26,27 @@ DESCRIPTIONS = {
   'alpha_longitudinal': tr_noop(
     "<b>WARNING: openpilot longitudinal control is in alpha for this car and may disable Automatic Emergency Braking (AEB).</b><br><br>" +
     "On this car, openpilot defaults to the car's built-in ACC instead of openpilot's longitudinal control. " +
-    "Enable this to switch to openpilot longitudinal control. Enabling Experimental mode is recommended when enabling openpilot longitudinal control alpha. " +
+    "Enable this to switch to openpilot longitudinal control. " +
     "Changing this setting will restart openpilot if the car is powered on."
+  ),
+  'lane_centering': tr_noop(
+    "StarPilot Lane Centering (SPLC): experimentally bias the model command toward the detected lane center. " +
+    "Requires two confident lane lines and remains subject to normal curvature and jerk limits. Ported from StarPilot."
+  ),
+  'lane_centering_pause_on_signal': tr_noop(
+    "Fade the lane-centering correction out when a turn signal is active so it does not fight a lane change or turn."
+  ),
+  'lane_center_offset': tr_noop(
+    "Shift the lane-centering target left or right of the lane center. " +
+    "The controller automatically reduces the offset when the detected lane is narrow."
+  ),
+  'lane_centering_e2e_authority': tr_noop(
+    "How strongly a confident end-to-end model path can override lane centering when it deliberately departs the lane center. " +
+    "100% gives the model full authority; 0% disables break-in."
+  ),
+  'honda_curve': tr_noop(
+    "How far below the cruise set speed curve slowdown may target, in display units (mph or km/h). " +
+    "0 disables curve slowdown; 10 at a 65 mph set speed allows slowing to 55 mph."
   ),
 }
 
@@ -90,6 +113,46 @@ class DeveloperLayout(Widget):
     )
     self._on_enable_ui_debug(self._params.get_bool("ShowDebugInfo"))
 
+    self._lane_centering_toggle = toggle_item(
+      lambda: tr("SPLC (StarPilot Lane Centering)"),
+      description=lambda: tr(DESCRIPTIONS["lane_centering"]),
+      initial_state=self._params.get_bool("LaneCentering"),
+      callback=self._on_lane_centering,
+    )
+
+    # this param defaults to enabled, so read it with its declared default
+    self._lane_centering_pause_toggle = toggle_item(
+      lambda: tr("SPLC Pause on Turn Signal"),
+      description=lambda: tr(DESCRIPTIONS["lane_centering_pause_on_signal"]),
+      initial_state=bool(self._params.get("LaneCenteringPauseOnSignal", return_default=True)),
+      callback=self._on_lane_centering_pause_on_signal,
+    )
+
+    self._lane_center_offset_setting = multiple_button_item(
+      lambda: tr("SPLC Center Offset"),
+      lambda: tr(DESCRIPTIONS["lane_center_offset"]),
+      buttons=list(LANE_CENTER_OFFSET_LABELS),
+      selected_index=closest_value_index(LANE_CENTER_OFFSET_VALUES, self._params.get("LaneCenterOffset", return_default=True)),
+      button_width=170,
+      callback=self._on_lane_center_offset,
+    )
+
+    self._lane_centering_e2e_authority_setting = multiple_button_item(
+      lambda: tr("SPLC E2E Override"),
+      lambda: tr(DESCRIPTIONS["lane_centering_e2e_authority"]),
+      buttons=list(LANE_CENTERING_E2E_AUTHORITY_LABELS),
+      selected_index=closest_value_index(LANE_CENTERING_E2E_AUTHORITY_VALUES, self._params.get("LaneCenteringE2EAuthority", return_default=True)),
+      button_width=170,
+      callback=self._on_lane_centering_e2e_authority,
+    )
+
+    self._honda_curve = ListItem(
+      title=lambda: tr("Honda Curve"),
+      description=lambda: tr(DESCRIPTIONS["honda_curve"]) + f" ({honda_curve_unit()}).",
+      action_item=HondaCurveControl(),
+    )
+    self._honda_curve.set_visible(lambda: ui_state.CP is not None and ui_state.CP.brand == "honda")
+
     self._scroller = Scroller([
       self._adb_toggle,
       self._ssh_toggle,
@@ -99,6 +162,11 @@ class DeveloperLayout(Widget):
       self._lat_maneuver_toggle,
       self._alpha_long_toggle,
       self._ui_debug_toggle,
+      self._lane_centering_toggle,
+      self._lane_centering_pause_toggle,
+      self._lane_center_offset_setting,
+      self._lane_centering_e2e_authority_setting,
+      self._honda_curve,
     ], line_separator=True, spacing=0)
 
     # Toggles should be not available to change in onroad state
@@ -114,6 +182,7 @@ class DeveloperLayout(Widget):
 
   def _update_toggles(self):
     ui_state.update_params()
+    self._honda_curve.action_item.refresh()
 
     # Hide non-release toggles on release builds
     # TODO: we can do an onroad cycle, but alpha long toggle requires a deinit function to re-enable radar and not fault
@@ -147,8 +216,16 @@ class DeveloperLayout(Widget):
       ("LateralManeuverMode", self._lat_maneuver_toggle),
       ("AlphaLongitudinalEnabled", self._alpha_long_toggle),
       ("ShowDebugInfo", self._ui_debug_toggle),
+      ("LaneCentering", self._lane_centering_toggle),
     ):
       item.action_item.set_state(self._params.get_bool(key))
+
+    self._lane_centering_pause_toggle.action_item.set_state(bool(self._params.get("LaneCenteringPauseOnSignal", return_default=True)))
+    self._lane_center_offset_setting.action_item.set_selected_button(
+      closest_value_index(LANE_CENTER_OFFSET_VALUES, self._params.get("LaneCenterOffset", return_default=True)))
+    self._lane_centering_e2e_authority_setting.action_item.set_selected_button(
+      closest_value_index(LANE_CENTERING_E2E_AUTHORITY_VALUES, self._params.get("LaneCenteringE2EAuthority", return_default=True)))
+    self._update_lane_centering_settings_enabled(self._params.get_bool("LaneCentering"))
 
   def _on_enable_ui_debug(self, state: bool):
     self._params.put_bool("ShowDebugInfo", state, block=True)
@@ -160,6 +237,25 @@ class DeveloperLayout(Widget):
 
   def _on_enable_ssh(self, state: bool):
     self._params.put_bool("SshEnabled", state, block=True)
+
+  # SPLC sub-settings only apply while lane centering is enabled
+  def _update_lane_centering_settings_enabled(self, enabled: bool):
+    self._lane_centering_pause_toggle.action_item.set_enabled(enabled)
+    self._lane_center_offset_setting.action_item.set_enabled(enabled)
+    self._lane_centering_e2e_authority_setting.action_item.set_enabled(enabled)
+
+  def _on_lane_centering(self, state: bool):
+    self._params.put_bool("LaneCentering", state, block=True)
+    self._update_lane_centering_settings_enabled(state)
+
+  def _on_lane_centering_pause_on_signal(self, state: bool):
+    self._params.put_bool("LaneCenteringPauseOnSignal", state, block=True)
+
+  def _on_lane_center_offset(self, index: int):
+    self._params.put("LaneCenterOffset", LANE_CENTER_OFFSET_VALUES[index], block=True)
+
+  def _on_lane_centering_e2e_authority(self, index: int):
+    self._params.put("LaneCenteringE2EAuthority", LANE_CENTERING_E2E_AUTHORITY_VALUES[index], block=True)
 
   def _on_joystick_debug_mode(self, state: bool):
     self._params.put_bool("JoystickDebugMode", state, block=True)
