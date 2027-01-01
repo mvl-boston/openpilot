@@ -65,6 +65,9 @@ jobs:
 
   build_mac:
     name: build macOS
+    # Job timeout-minutes starts only after a runner is assigned, not while queued for macos-latest.
+    # Fork PRs (e.g. mvl-boston/openpilot) otherwise sit in queue for many minutes; skip until mac CI is fixed.
+    if: github.event_name != 'pull_request' || github.repository == 'commaai/openpilot'
     runs-on: ${{ ((github.repository == 'commaai/openpilot') && ((github.event_name != 'pull_request') || (github.event.pull_request.head.repo.full_name == 'commaai/openpilot'))) && 'namespace-profile-macos-8x14' || 'macos-latest' }}
     steps:
     - uses: actions/checkout@v7
